@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal de Estudos Dalia Psy</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f1b2d;
+    --navy-mid: #162236;
+    --navy-light: #1e3050;
+    --teal: #2a9d8f;
+    --teal-light: #3fbfb0;
+    --gold: #e9c46a;
+    --gold-dark: #c9a84c;
+    --cream: #f4f1eb;
+    --cream-dark: #e8e4da;
+    --text-main: #1a1a2e;
+    --text-muted: #5a6478;
+    --text-light: #8a95a8;
+    --white: #ffffff;
+    --sidebar-w: 280px;
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    --shadow-lg: 0 12px 48px rgba(0,0,0,0.14);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TOP NAV ── */
+  .topbar {
+    background: var(--navy);
+    height: 62px;
+    display: flex;
+    align-items: center;
+    padding: 0 28px;
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    gap: 16px;
+    border-bottom: 2px solid var(--teal);
+  }
+  .topbar-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--teal), var(--teal-light));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .logo-text {
+    font-family: 'Playfair Display', serif;
+    color: var(--white);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .logo-text span { color: var(--gold); }
+  .topbar-nav {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .topbar-nav button {
+    background: none;
+    border: none;
+    color: #8090a8;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .topbar-nav button:hover, .topbar-nav button.active {
+    background: var(--navy-light);
+    color: var(--white);
+  }
+  .topbar-avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-left: 8px;
+    cursor: pointer;
+  }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: flex;
+    margin-top: 62px;
+    min-height: calc(100vh - 62px);
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--navy-mid);
+    position: fixed;
+    top: 62px;
+    left: 0;
+    bottom: 0;
+    overflow-y: auto;
+    padding: 20px 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--navy-light) transparent;
+  }
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--navy-light); border-radius: 4px; }
+
+  .sidebar-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #4a5a72;
+    padding: 16px 22px 8px;
+  }
+
+  .subject-item {
+    padding: 0 12px;
+    margin-bottom: 2px;
+  }
+  .subject-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all .2s;
+    color: #8090a8;
+    font-size: 13.5px;
+    font-weight: 500;
+    user-select: none;
+  }
+  .subject-header:hover { background: var(--navy-light); color: var(--white); }
+  .subject-header.active { background: rgba(42,157,143,0.18); color: var(--teal-light); }
+  .subject-header .subj-icon {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .subject-header .subj-name { flex: 1; line-height: 1.2; }
+  .subject-header .chevron {
+    font-size: 10px;
+    transition: transform .2s;
+  }
+  .subject-header.open .chevron { transform: rotate(90deg); }
+
+  .topics-list {
+    display: none;
+    padding: 4px 0 8px 42px;
+  }
+  .topics-list.open { display: block; }
+  .topic-link {
+    display: block;
+    padding: 7px 12px;
+    font-size: 13px;
+    color: #6a7a92;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .15s;
+    border-left: 2px solid transparent;
+    margin-bottom: 1px;
+  }
+  .topic-link:hover { color: var(--teal-light); background: rgba(42,157,143,0.06); }
+  .topic-link.active { color: var(--teal-light); border-left-color: var(--teal); background: rgba(42,157,143,0.1); font-weight: 500; }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    padding: 36px 44px;
+    max-width: 960px;
+  }
+
+  /* Breadcrumb */
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-light);
+    margin-bottom: 20px;
+  }
+  .breadcrumb span { color: var(--teal); font-weight: 500; }
+
+  /* Content tabs */
+  .content-tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 2px solid var(--cream-dark);
+    margin-bottom: 28px;
+  }
+  .tab-btn {
+    padding: 10px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all .2s;
+    border-radius: 8px 8px 0 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab-btn:hover { color: var(--teal); background: rgba(42,157,143,0.05); }
+  .tab-btn.active { color: var(--teal); border-bottom-color: var(--teal); }
+
+  /* ── LESSON CARD ── */
+  .lesson-header {
+    margin-bottom: 28px;
+  }
+  .lesson-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(42,157,143,0.12);
+    color: var(--teal);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+  }
+  .lesson-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+  .lesson-meta {
+    display: flex;
+    gap: 20px;
+    font-size: 13px;
+    color: var(--text-light);
+  }
+  .lesson-meta span { display: flex; align-items: center; gap: 5px; }
+
+  /* Content body */
+  .lesson-body {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 32px;
+    box-shadow: var(--shadow);
+    line-height: 1.75;
+    font-size: 15px;
+    color: #2a3245;
+  }
+  .lesson-body h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--navy);
+    margin: 28px 0 10px;
+    padding-top: 4px;
+    border-top: 1px solid var(--cream-dark);
+  }
+  .lesson-body h2:first-child { margin-top: 0; border-top: none; }
+  .lesson-body h3 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--teal);
+    margin: 18px 0 6px;
+  }
+  .lesson-body p { margin-bottom: 12px; }
+  .lesson-body ul, .lesson-body ol { margin: 10px 0 12px 20px; }
+  .lesson-body li { margin-bottom: 6px; }
+  .lesson-body strong { color: var(--navy); font-weight: 600; }
+  .lesson-body em { color: var(--teal); font-style: italic; }
+  .lesson-body .highlight-box {
+    background: linear-gradient(135deg, rgba(42,157,143,0.08), rgba(233,196,106,0.08));
+    border-left: 4px solid var(--teal);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 16px;
+    margin: 16px 0;
+    font-size: 14.5px;
+  }
+  .lesson-body .gold-box {
+    background: rgba(233,196,106,0.12);
+    border-left: 4px solid var(--gold-dark);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 16px;
+    margin: 16px 0;
+    font-size: 14.5px;
+  }
+
+  /* Progress bar */
+  .progress-bar-wrap {
+    background: var(--cream-dark);
+    border-radius: 20px;
+    height: 6px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--teal-light));
+    border-radius: 20px;
+    transition: width .4s;
+  }
+
+  /* ── RESOURCES TAB ── */
+  .resources-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .resource-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border: 1px solid transparent;
+    transition: all .2s;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+  }
+  .resource-card:hover { border-color: var(--teal); transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .resource-card-top { display: flex; align-items: flex-start; gap: 12px; }
+  .resource-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .resource-card h4 { font-size: 14px; font-weight: 600; color: var(--navy); line-height: 1.3; }
+  .resource-card p { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+  .resource-tag {
+    display: inline-block;
+    background: var(--cream-dark);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── AI TOOLS ── */
+  .ai-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+  .ai-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .ai-icon {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--teal), var(--navy));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .ai-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--navy);
+  }
+  .ai-card p { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; }
+
+  .ai-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, var(--teal), #228e82);
+    color: var(--white);
+    border: none;
+    border-radius: 10px;
+    padding: 11px 22px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+    box-shadow: 0 4px 14px rgba(42,157,143,0.3);
+  }
+  .ai-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(42,157,143,0.4); }
+  .ai-btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+  .ai-btn.secondary {
+    background: var(--cream);
+    color: var(--teal);
+    box-shadow: none;
+    border: 1.5px solid var(--teal);
+  }
+  .ai-btn.secondary:hover { background: rgba(42,157,143,0.08); }
+
+  .ai-output {
+    background: var(--cream);
+    border-radius: 10px;
+    padding: 20px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text-main);
+    margin-top: 16px;
+    display: none;
+    white-space: pre-wrap;
+    max-height: 500px;
+    overflow-y: auto;
+  }
+  .ai-output.visible { display: block; }
+  .ai-output h3 { font-family: 'Playfair Display', serif; color: var(--navy); margin-bottom: 8px; font-size: 16px; }
+  .ai-output strong { color: var(--teal); }
+
+  /* Quiz */
+  .quiz-container { display: none; margin-top: 16px; }
+  .quiz-container.visible { display: block; }
+  .quiz-question {
+    background: var(--cream);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+  .quiz-question .q-num {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--teal);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .quiz-question .q-text {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+  .quiz-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .15s;
+    border: 1.5px solid var(--cream-dark);
+    margin-bottom: 8px;
+    font-size: 13.5px;
+    background: var(--white);
+  }
+  .quiz-option:hover { border-color: var(--teal); background: rgba(42,157,143,0.04); }
+  .quiz-option.selected { border-color: var(--teal); background: rgba(42,157,143,0.1); color: var(--teal); }
+  .quiz-option.correct { border-color: #2d9d58; background: rgba(45,157,88,0.1); color: #1e7a44; }
+  .quiz-option.wrong { border-color: #e76f51; background: rgba(231,111,81,0.1); color: #c0392b; }
+  .quiz-option input { margin-top: 2px; accent-color: var(--teal); }
+
+  .quiz-score {
+    background: linear-gradient(135deg, var(--navy), var(--navy-light));
+    color: var(--white);
+    border-radius: 12px;
+    padding: 20px 24px;
+    text-align: center;
+    display: none;
+    margin-top: 16px;
+  }
+  .quiz-score.visible { display: block; }
+  .quiz-score .score-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--gold);
+    margin: 6px 0;
+  }
+  .quiz-score p { font-size: 14px; color: #8090a8; }
+
+  /* Spinner */
+  .spinner {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px;
+    color: var(--teal);
+    font-size: 13.5px;
+  }
+  .spinner.visible { display: flex; }
+  .spin-ring {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(42,157,143,0.2);
+    border-top-color: var(--teal);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── WELCOME SCREEN ── */
+  .welcome-screen {
+    display: none;
+  }
+  .welcome-screen.visible { display: block; }
+  .subjects-overview {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .subj-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: all .2s;
+    border: 2px solid transparent;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .subj-card:hover { border-color: var(--teal); transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .subj-card .sc-icon { font-size: 28px; }
+  .subj-card h3 { font-family: 'Playfair Display', serif; font-size: 17px; color: var(--navy); }
+  .subj-card p { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+  .subj-card .sc-topics { font-size: 12px; color: var(--text-light); margin-top: 4px; }
+  .subj-progress {
+    background: var(--cream-dark);
+    border-radius: 20px;
+    height: 5px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .subj-progress-bar {
+    height: 100%;
+    border-radius: 20px;
+    background: linear-gradient(90deg, var(--teal), var(--teal-light));
+  }
+
+  .welcome-hero {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    border-radius: var(--radius);
+    padding: 36px 40px;
+    color: var(--white);
+    position: relative;
+    overflow: hidden;
+  }
+  .welcome-hero::before {
+    content: '🧠';
+    position: absolute;
+    right: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 90px;
+    opacity: 0.15;
+  }
+  .welcome-hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    margin-bottom: 8px;
+  }
+  .welcome-hero h1 em { color: var(--gold); font-style: normal; }
+  .welcome-hero p { color: #8090a8; font-size: 15px; max-width: 480px; line-height: 1.6; }
+  .welcome-stats {
+    display: flex;
+    gap: 24px;
+    margin-top: 24px;
+  }
+  .wstat { color: var(--white); }
+  .wstat .num { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--gold); font-weight: 700; }
+  .wstat .lbl { font-size: 12px; color: #6a7a8a; }
+
+  /* Hide/show tabs */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Nav buttons bottom */
+  .lesson-nav {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: 1.5px solid var(--cream-dark);
+    background: var(--white);
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .nav-btn:hover { border-color: var(--teal); color: var(--teal); }
+  .nav-btn.primary {
+    background: var(--teal);
+    color: var(--white);
+    border-color: var(--teal);
+  }
+  .nav-btn.primary:hover { background: #228e82; }
+
+  @media (max-width: 860px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; padding: 20px; }
+    .resources-grid { grid-template-columns: 1fr; }
+    .subjects-overview { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <a class="topbar-logo" href="#" onclick="showWelcome()">
+    <div class="logo-icon">🧠</div>
+    <div class="logo-text">Dalia <span>Psy</span></div>
+  </a>
+  <nav class="topbar-nav">
+    <button onclick="showWelcome()" id="nav-inicio" class="active">Início</button>
+    <button onclick="switchTab('resumo')" id="nav-resumo">Resumos IA</button>
+    <button onclick="switchTab('quiz')" id="nav-quiz">Questionários</button>
+    <button onclick="switchTab('recursos')" id="nav-recursos">Recursos</button>
+  </nav>
+  <div class="topbar-avatar">DP</div>
+</header>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-section-label">Disciplinas</div>
+
+  <!-- Historia -->
+  <div class="subject-item">
+    <div class="subject-header" onclick="toggleSubject(this, 'historia')" id="hdr-historia">
+      <div class="subj-icon" style="background:rgba(42,157,143,0.15)">📜</div>
+      <div class="subj-name">História da Psicologia</div>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topics-list" id="topics-historia">
+      <div class="topic-link" onclick="loadLesson('historia','origens')">Origens da Psicologia</div>
+      <div class="topic-link" onclick="loadLesson('historia','wundt')">Wundt e o Estruturalismo</div>
+      <div class="topic-link" onclick="loadLesson('historia','funcionalismo')">Funcionalismo</div>
+      <div class="topic-link" onclick="loadLesson('historia','gestalt')">Psicologia da Gestalt</div>
+      <div class="topic-link" onclick="loadLesson('historia','psicanalise')">Psicanálise</div>
+      <div class="topic-link" onclick="loadLesson('historia','brasil')">Psicologia no Brasil</div>
+    </div>
+  </div>
+
+  <!-- Comportamental -->
+  <div class="subject-item">
+    <div class="subject-header" onclick="toggleSubject(this, 'comportamental')" id="hdr-comportamental">
+      <div class="subj-icon" style="background:rgba(233,196,106,0.15)">🔬</div>
+      <div class="subj-name">Psicologia Comportamental</div>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topics-list" id="topics-comportamental">
+      <div class="topic-link" onclick="loadLesson('comportamental','behaviorismo')">Behaviorismo Clássico</div>
+      <div class="topic-link" onclick="loadLesson('comportamental','pavlov')">Condicionamento Clássico</div>
+      <div class="topic-link" onclick="loadLesson('comportamental','skinner')">Condicionamento Operante</div>
+      <div class="topic-link" onclick="loadLesson('comportamental','cognitivo')">Terapia Cognitivo-Comportamental</div>
+      <div class="topic-link" onclick="loadLesson('comportamental','aplicacoes')">Aplicações Clínicas</div>
+    </div>
+  </div>
+
+  <!-- Social -->
+  <div class="subject-item">
+    <div class="subject-header" onclick="toggleSubject(this, 'social')" id="hdr-social">
+      <div class="subj-icon" style="background:rgba(100,149,237,0.15)">👥</div>
+      <div class="subj-name">Psicologia Social</div>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topics-list" id="topics-social">
+      <div class="topic-link" onclick="loadLesson('social','fundamentos')">Fundamentos</div>
+      <div class="topic-link" onclick="loadLesson('social','influencia')">Influência Social</div>
+      <div class="topic-link" onclick="loadLesson('social','grupos')">Dinâmica de Grupos</div>
+      <div class="topic-link" onclick="loadLesson('social','preconceito')">Preconceito e Discriminação</div>
+      <div class="topic-link" onclick="loadLesson('social','identidade')">Identidade Social</div>
+    </div>
+  </div>
+
+  <!-- Profissao -->
+  <div class="subject-item">
+    <div class="subject-header" onclick="toggleSubject(this, 'profissao')" id="hdr-profissao">
+      <div class="subj-icon" style="background:rgba(231,111,81,0.15)">⚖️</div>
+      <div class="subj-name">Psicologia e Profissão</div>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="topics-list" id="topics-profissao">
+      <div class="topic-link" onclick="loadLesson('profissao','codigo')">Código de Ética</div>
+      <div class="topic-link" onclick="loadLesson('profissao','cfp')">Conselho Federal de Psicologia</div>
+      <div class="topic-link" onclick="loadLesson('profissao','areas')">Áreas de Atuação</div>
+      <div class="topic-link" onclick="loadLesson('profissao','documentos')">Documentos Psicológicos</div>
+      <div class="topic-link" onclick="loadLesson('profissao','regulamentacao')">Regulamentação Profissional</div>
+    </div>
+  </div>
+
+  <div class="sidebar-section-label" style="margin-top:16px">Ferramentas IA</div>
+  <div class="subject-item">
+    <div class="subject-header" onclick="switchTab('resumo')" style="color:#8090a8">
+      <div class="subj-icon" style="background:rgba(42,157,143,0.1)">✨</div>
+      <div class="subj-name">Gerar Resumo</div>
+    </div>
+  </div>
+  <div class="subject-item">
+    <div class="subject-header" onclick="switchTab('quiz')" style="color:#8090a8">
+      <div class="subj-icon" style="background:rgba(233,196,106,0.1)">📝</div>
+      <div class="subj-name">Questionário</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main" id="main-content">
+
+  <!-- WELCOME -->
+  <div class="welcome-screen visible" id="welcome-screen">
+    <div class="welcome-hero">
+      <div style="font-size:12px;color:#4a6a8a;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px;font-weight:600">Portal de Estudos</div>
+      <h1>Bem-vinda ao <em>Dalia Psy</em></h1>
+      <p>Seu portal de estudos completo em Psicologia. Conteúdo estruturado, resumos gerados por IA e questionários para fixação do aprendizado.</p>
+      <div class="welcome-stats">
+        <div class="wstat"><div class="num">4</div><div class="lbl">Disciplinas</div></div>
+        <div class="wstat"><div class="num">21</div><div class="lbl">Tópicos</div></div>
+        <div class="wstat"><div class="num">∞</div><div class="lbl">Resumos IA</div></div>
+        <div class="wstat"><div class="num">∞</div><div class="lbl">Questões IA</div></div>
+      </div>
+    </div>
+
+    <h2 style="font-family:'Playfair Display',serif;font-size:20px;margin:28px 0 16px;color:var(--navy)">Suas Disciplinas</h2>
+    <div class="subjects-overview">
+      <div class="subj-card" onclick="loadLesson('historia','origens')">
+        <div class="sc-icon">📜</div>
+        <h3>História da Psicologia</h3>
+        <p>Das origens filosóficas ao desenvolvimento científico da Psicologia como ciência.</p>
+        <div class="sc-topics">6 tópicos · Wundt · Gestalt · Psicanálise · Brasil</div>
+        <div class="subj-progress"><div class="subj-progress-bar" style="width:0%"></div></div>
+      </div>
+      <div class="subj-card" onclick="loadLesson('comportamental','behaviorismo')">
+        <div class="sc-icon">🔬</div>
+        <h3>Psicologia Comportamental</h3>
+        <p>Behaviorismo, condicionamentos e aplicações clínicas da abordagem comportamental.</p>
+        <div class="sc-topics">5 tópicos · Pavlov · Skinner · TCC · Clínica</div>
+        <div class="subj-progress"><div class="subj-progress-bar" style="width:0%"></div></div>
+      </div>
+      <div class="subj-card" onclick="loadLesson('social','fundamentos')">
+        <div class="sc-icon">👥</div>
+        <h3>Psicologia Social</h3>
+        <p>O indivíduo em sociedade: grupos, influência, identidade e preconceito.</p>
+        <div class="sc-topics">5 tópicos · Grupos · Identidade · Preconceito</div>
+        <div class="subj-progress"><div class="subj-progress-bar" style="width:0%"></div></div>
+      </div>
+      <div class="subj-card" onclick="loadLesson('profissao','codigo')">
+        <div class="sc-icon">⚖️</div>
+        <h3>Psicologia e Profissão</h3>
+        <p>Ética, regulamentação, documentos e áreas de atuação do psicólogo brasileiro.</p>
+        <div class="sc-topics">5 tópicos · CFP · Ética · Documentos · Áreas</div>
+        <div class="subj-progress"><div class="subj-progress-bar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div style="margin-top:24px;padding:20px;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);display:flex;gap:16px;align-items:center">
+      <div style="font-size:32px">💡</div>
+      <div>
+        <div style="font-weight:600;color:var(--navy);margin-bottom:4px">Dica de Estudo</div>
+        <div style="font-size:13.5px;color:var(--text-muted)">Comece por <strong>História da Psicologia</strong> para compreender o passado, depois avance para o <strong>Comportamental</strong>, em seguida <strong>Social</strong> e finalize com <strong>Psicologia e Profissão</strong>.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LESSON VIEW -->
+  <div id="lesson-view" style="display:none">
+    <div class="breadcrumb" id="breadcrumb">Início › Disciplina › Tópico</div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar" style="width:20%"></div></div>
+
+    <div class="lesson-header" id="lesson-header"></div>
+
+    <div class="content-tabs">
+      <button class="tab-btn active" onclick="switchTab('conteudo')" id="tab-conteudo">📖 Conteúdo</button>
+      <button class="tab-btn" onclick="switchTab('resumo')" id="tab-resumo">✨ Resumo IA</button>
+      <button class="tab-btn" onclick="switchTab('quiz')" id="tab-quiz">📝 Questionário</button>
+      <button class="tab-btn" onclick="switchTab('recursos')" id="tab-recursos">🔗 Recursos</button>
+    </div>
+
+    <!-- CONTEUDO TAB -->
+    <div class="tab-content active" id="tab-conteudo-content">
+      <div class="lesson-body" id="lesson-body"></div>
+      <div class="lesson-nav" id="lesson-nav"></div>
+    </div>
+
+    <!-- RESUMO TAB -->
+    <div class="tab-content" id="tab-resumo-content">
+      <div class="ai-card">
+        <div class="ai-card-header">
+          <div class="ai-icon">✨</div>
+          <div>
+            <h3>Resumo Inteligente</h3>
+          </div>
+        </div>
+        <p>Gere um resumo completo e estruturado do tópico atual usando Inteligência Artificial. O resumo inclui pontos-chave, mapa conceitual e dicas para a prova.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="ai-btn" onclick="generateSummary('completo')">✨ Resumo Completo</button>
+          <button class="ai-btn secondary" onclick="generateSummary('rapido')">⚡ Resumo Rápido</button>
+          <button class="ai-btn secondary" onclick="generateSummary('prova')">🎯 Dicas para Prova</button>
+        </div>
+        <div class="spinner" id="resumo-spinner"><div class="spin-ring"></div> Gerando resumo...</div>
+        <div class="ai-output" id="resumo-output"></div>
+      </div>
+    </div>
+
+    <!-- QUIZ TAB -->
+    <div class="tab-content" id="tab-quiz-content">
+      <div class="ai-card">
+        <div class="ai-card-header">
+          <div class="ai-icon">📝</div>
+          <div>
+            <h3>Questionário de Fixação</h3>
+          </div>
+        </div>
+        <p>Gere questões personalizadas com gabarito comentado para testar seus conhecimentos sobre o tópico atual.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="ai-btn" onclick="generateQuiz(5)">📝 5 Questões</button>
+          <button class="ai-btn secondary" onclick="generateQuiz(10)">📋 10 Questões</button>
+          <button class="ai-btn secondary" onclick="generateQuiz(3,'dissertativa')">✍️ Dissertativas</button>
+        </div>
+        <div class="spinner" id="quiz-spinner"><div class="spin-ring"></div> Gerando questões...</div>
+        <div class="quiz-container" id="quiz-container"></div>
+        <div class="quiz-score" id="quiz-score">
+          <div style="font-size:14px;color:#8090a8">Você acertou</div>
+          <div class="score-num" id="score-num">0/0</div>
+          <p id="score-msg">Continue praticando!</p>
+          <button class="ai-btn" style="margin-top:14px" onclick="generateQuiz(5)">🔄 Novo Questionário</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECURSOS TAB -->
+    <div class="tab-content" id="tab-recursos-content">
+      <div id="resources-content"></div>
+    </div>
+
+  </div>
+
+</main>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const LESSONS = {
+  historia: {
+    origens: {
+      title: 'Origens da Psicologia',
+      badge: 'História da Psicologia',
+      duration: '25 min',
+      content: `
+        <h2>Das Origens Filosóficas à Ciência</h2>
+        <p>A Psicologia como ciência independente é relativamente jovem — seu nascimento oficial é datado de <strong>1879</strong>, com a fundação do primeiro laboratório de Psicologia Experimental por Wilhelm Wundt em Leipzig, Alemanha. No entanto, suas raízes remontam à Filosofia da Grécia Antiga.</p>
+        <div class="highlight-box">
+          <strong>📌 Marco Fundamental:</strong> Antes de ser ciência, a Psicologia era um ramo da Filosofia. A palavra vem do grego <em>psyché</em> (alma, mente) + <em>logos</em> (estudo, razão).
+        </div>
+        <h2>Psicologia na Antiguidade</h2>
+        <h3>Platão (428–348 a.C.)</h3>
+        <p>Para Platão, a alma (<em>psyché</em>) era imortal e preexistia ao corpo. Ele a dividia em três partes: <strong>racional</strong> (sede da razão, localizada na cabeça), <strong>irascível</strong> (emoções, no peito) e <strong>apetitiva</strong> (desejos, no abdômen).</p>
+        <h3>Aristóteles (384–322 a.C.)</h3>
+        <p>Aristóteles foi um dos primeiros a tratar a alma de forma mais "científica". Em sua obra <em>De Anima</em>, propôs que a alma não era separada do corpo — era sua <em>forma</em>, o princípio organizador. Distinguiu três tipos de alma: <strong>vegetativa</strong> (plantas), <strong>sensitiva</strong> (animais) e <strong>racional</strong> (humanos).</p>
+        <h2>Período Medieval e Renascimento</h2>
+        <p>Durante a Idade Média, a Psicologia foi dominada pela teologia cristã. Santo Agostinho e São Tomás de Aquino tentaram conciliar as ideias gregas com o pensamento cristão. Com o Renascimento (séc. XIV–XVII), houve uma retomada do humanismo e interesse pelo ser humano como objeto de estudo.</p>
+        <h2>A Psicologia Moderna (séc. XVII–XIX)</h2>
+        <h3>René Descartes e o Dualismo</h3>
+        <p>Descartes (1596–1650) estabeleceu o <strong>dualismo mente-corpo</strong>: a mente (<em>res cogitans</em>) e o corpo (<em>res extensa</em>) são substâncias distintas. Sua famosa frase <em>"Cogito, ergo sum"</em> (Penso, logo existo) colocou o pensamento no centro da existência humana.</p>
+        <h3>John Locke e o Empirismo</h3>
+        <p>Locke (1632–1704) propôs que a mente era uma <strong><em>tabula rasa</em></strong> — uma lousa em branco — e que todo conhecimento vinha da experiência sensorial. Essa ideia seria fundamental para o Behaviorismo séculos depois.</p>
+        <div class="gold-box">
+          <strong>💡 Conexão:</strong> A disputa entre <em>inatismo</em> (nascemos com conhecimentos) e <em>empirismo</em> (tudo vem da experiência) ecoa nas grandes debates da Psicologia até hoje: natureza vs. nurtura (nature vs. nurture).
+        </div>
+        <h2>O Nascimento Científico</h2>
+        <p>No século XIX, a influência da Fisiologia foi determinante. Pesquisadores como <strong>Ernst Weber</strong> e <strong>Gustav Fechner</strong> estudaram a relação entre estímulos físicos e sensações — criando a <strong>Psicofísica</strong>. Isso abriu o caminho para Wundt transformar a Psicologia em uma ciência experimental.</p>
+        <h3>Wilhelm Wundt (1832–1920)</h3>
+        <p>Considerado o "pai da Psicologia científica", Wundt fundou o primeiro laboratório experimental em 1879. Seu método principal era a <strong>introspecção experimental</strong> — o estudo sistemático dos próprios processos mentais sob condições controladas.</p>
+        <ul>
+          <li>Criou a primeira revista científica de Psicologia</li>
+          <li>Formou dezenas de pesquisadores que espalharam a Psicologia pelo mundo</li>
+          <li>Sua escola ficou conhecida como <strong>Estruturalismo</strong></li>
+        </ul>
+      `
+    },
+    wundt: {
+      title: 'Wundt e o Estruturalismo',
+      badge: 'História da Psicologia',
+      duration: '20 min',
+      content: `
+        <h2>Wilhelm Wundt e a Psicologia Científica</h2>
+        <p>Wilhelm Maximilian Wundt (1832–1920) é considerado o fundador da Psicologia como ciência independente. Em <strong>1879</strong>, fundou em Leipzig, Alemanha, o primeiro laboratório de Psicologia Experimental do mundo — marco que convencionalmente inaugura a história da Psicologia científica.</p>
+        <div class="highlight-box">
+          <strong>🔬 Método de Wundt:</strong> A <em>introspecção experimental</em> — sujeitos treinados observavam e reportavam seus próprios processos mentais sob condições controladas de laboratório.
+        </div>
+        <h2>O Estruturalismo</h2>
+        <p>A escola fundada por Wundt ficou conhecida como <strong>Estruturalismo</strong> (termo cunhado por seu discípulo Edward Titchener). Seu objetivo era analisar a estrutura da consciência, decompondo-a em seus elementos básicos, assim como a Química decompõe a matéria em átomos e moléculas.</p>
+        <h3>Elementos da Consciência</h3>
+        <p>Para os estruturalistas, a experiência consciente era composta por:</p>
+        <ul>
+          <li><strong>Sensações</strong> — experiências elementares dos órgãos dos sentidos</li>
+          <li><strong>Sentimentos</strong> — estados afetivos básicos</li>
+          <li><strong>Imagens</strong> — representações mentais de objetos ausentes</li>
+        </ul>
+        <h2>Edward Titchener (1867–1927)</h2>
+        <p>Discípulo de Wundt, Titchener levou o Estruturalismo para os EUA, onde fundou um laboratório na Universidade Cornell. Foi ele quem sistematizou e nomeou a escola como "Estruturalismo".</p>
+        <div class="gold-box">
+          <strong>⚠️ Críticas ao Estruturalismo:</strong> O método da introspecção foi criticado por ser subjetivo e não reproduzível. Resultados variavam entre laboratórios diferentes, questionando sua cientificidade.
+        </div>
+        <h2>Legado de Wundt</h2>
+        <p>Apesar das críticas, o legado de Wundt é imenso:</p>
+        <ul>
+          <li>Estabeleceu a Psicologia como disciplina científica independente</li>
+          <li>Criou a primeira revista científica de Psicologia (<em>Philosophische Studien</em>)</li>
+          <li>Formou mais de 180 doutorandos de vários países</li>
+          <li>Escreveu o monumental <em>Principles of Physiological Psychology</em></li>
+        </ul>
+      `
+    },
+    funcionalismo: {
+      title: 'Funcionalismo',
+      badge: 'História da Psicologia',
+      duration: '18 min',
+      content: `
+        <h2>O Funcionalismo como Reação ao Estruturalismo</h2>
+        <p>O Funcionalismo surgiu nos Estados Unidos no final do século XIX como resposta às limitações do Estruturalismo. Enquanto os estruturalistas perguntavam <em>"O que é a mente?"</em>, os funcionalistas perguntavam <em>"Para que serve a mente?"</em>.</p>
+        <div class="highlight-box">
+          <strong>📌 Influência de Darwin:</strong> O Funcionalismo foi profundamente influenciado pela Teoria da Evolução de Charles Darwin. Se os comportamentos evoluíram, eles devem ter uma <em>função adaptativa</em>.
+        </div>
+        <h2>William James (1842–1910)</h2>
+        <p>Considerado o "pai da Psicologia americana", William James foi o principal precursor do Funcionalismo. Em sua obra clássica <em>Principles of Psychology</em> (1890), James propôs que a consciência era um <strong>fluxo contínuo</strong> (stream of consciousness), não algo fragmentado em elementos.</p>
+        <h3>Principais ideias de James</h3>
+        <ul>
+          <li>A consciência é funcional — serve para adaptar o organismo ao ambiente</li>
+          <li>As emoções são percepções de mudanças corporais (Teoria James-Lange)</li>
+          <li>O hábito é o "volante da sociedade"</li>
+          <li>A Psicologia deve estudar as funções mentais, não apenas sua estrutura</li>
+        </ul>
+        <h2>John Dewey (1859–1952)</h2>
+        <p>Dewey é conhecido pelo artigo <em>"The Reflex Arc Concept in Psychology"</em> (1896), considerado o texto fundador do Funcionalismo. Ele criticou a visão fragmentada do arco reflexo e propôs uma visão integrada do comportamento como adaptação.</p>
+        <div class="gold-box">
+          <strong>💡 Legado:</strong> O Funcionalismo influenciou diretamente a Psicologia Aplicada, a Educação (pedagogia progressista de Dewey) e abriu o caminho para o Behaviorismo.
+        </div>
+        <h2>Funcionalismo vs. Estruturalismo</h2>
+        <ul>
+          <li><strong>Estruturalismo:</strong> O quê? Análise dos elementos da consciência</li>
+          <li><strong>Funcionalismo:</strong> Para quê? Funções adaptativas da mente</li>
+          <li><strong>Método:</strong> Ambos usavam introspecção, mas o Funcionalismo admitia outros métodos</li>
+          <li><strong>Impacto:</strong> Funcionalismo teve maior impacto prático (educação, trabalho, clínica)</li>
+        </ul>
+      `
+    },
+    gestalt: {
+      title: 'Psicologia da Gestalt',
+      badge: 'História da Psicologia',
+      duration: '22 min',
+      content: `
+        <h2>A Gestalt e a Percepção</h2>
+        <p>A Psicologia da Gestalt surgiu na Alemanha no início do século XX como uma crítica ao Estruturalismo. O termo alemão <em>Gestalt</em> significa "forma", "configuração" ou "totalidade". O princípio fundamental é que <strong>"o todo é mais do que a soma de suas partes"</strong>.</p>
+        <div class="highlight-box">
+          <strong>🔍 Exemplo clássico:</strong> Quando vemos um filme, não percebemos fotogramas isolados — percebemos movimento. O "movimento" não existe em nenhum fotograma, mas emerge da totalidade.
+        </div>
+        <h2>Os Fundadores</h2>
+        <h3>Max Wertheimer (1880–1943)</h3>
+        <p>Fundador da Gestalt, Wertheimer estudou o fenômeno <em>phi</em> — a ilusão de movimento causada por estímulos estáticos piscando sequencialmente. Mostrou que percebemos o movimento como um todo, não como estímulos separados.</p>
+        <h3>Wolfgang Köhler (1887–1967)</h3>
+        <p>Köhler estudou <strong>insight</strong> em chimpanzés — a resolução súbita de problemas sem tentativa e erro. O chimpanzé Sultan, por exemplo, empilhou caixas para alcançar bananas, demonstrando compreensão da estrutura do problema.</p>
+        <h3>Kurt Koffka (1886–1941)</h3>
+        <p>Koffka popularizou a Gestalt nos EUA e desenvolveu leis da percepção que permanecem influentes até hoje.</p>
+        <h2>Leis da Gestalt</h2>
+        <ul>
+          <li><strong>Pregnância (Boa Forma):</strong> Tendemos a perceber as formas mais simples, regulares e simétricas possíveis</li>
+          <li><strong>Proximidade:</strong> Elementos próximos são percebidos como pertencendo ao mesmo grupo</li>
+          <li><strong>Semelhança:</strong> Elementos similares são agrupados perceptivamente</li>
+          <li><strong>Continuidade:</strong> Preferimos perceber linhas e formas contínuas</li>
+          <li><strong>Fechamento:</strong> Completamos mentalmente figuras incompletas</li>
+          <li><strong>Figura e Fundo:</strong> Organizamos o campo perceptivo em figura (objeto) e fundo</li>
+        </ul>
+        <div class="gold-box">
+          <strong>💡 Aplicação hoje:</strong> As leis da Gestalt são fundamentais no Design gráfico, na Ergonomia, na Neuropsicologia e em toda a Psicologia da Percepção.
+        </div>
+        <h2>Legado da Gestalt</h2>
+        <p>A Gestalt influenciou profundamente a Psicologia Cognitiva, a Terapia Gestáltica de Fritz Perls, o Design e a Neurociência da percepção. Sua crítica ao atomismo psicológico abriu o caminho para abordagens mais holísticas do ser humano.</p>
+      `
+    },
+    psicanalise: {
+      title: 'Psicanálise',
+      badge: 'História da Psicologia',
+      duration: '30 min',
+      content: `
+        <h2>Sigmund Freud e o Inconsciente</h2>
+        <p>A Psicanálise foi criada por Sigmund Freud (1856–1939), médico neurologista austríaco. Representou uma <strong>revolução copernicana</strong> na Psicologia: assim como Copérnico deslocou a Terra do centro do universo, Freud deslocou a consciência do centro da vida psíquica, colocando em seu lugar o <strong>inconsciente</strong>.</p>
+        <div class="highlight-box">
+          <strong>💬 Freud:</strong> "O ego não é senhor em sua própria casa" — somos governados por forças que desconhecemos.
+        </div>
+        <h2>O Aparelho Psíquico: Primeira Tópica</h2>
+        <p>A primeira teoria do aparelho psíquico de Freud divide a mente em:</p>
+        <ul>
+          <li><strong>Inconsciente:</strong> Conteúdos reprimidos, inacessíveis à consciência direta (desejos, traumas)</li>
+          <li><strong>Pré-consciente:</strong> Conteúdos que podem ser trazidos à consciência com esforço</li>
+          <li><strong>Consciente:</strong> Aquilo de que temos ciência no momento presente</li>
+        </ul>
+        <h2>Segunda Tópica: Id, Ego e Superego</h2>
+        <p>Mais tarde, Freud reformulou o modelo:</p>
+        <ul>
+          <li><strong>Id:</strong> Reservatório das pulsões. Opera pelo princípio do prazer. Busca satisfação imediata. É completamente inconsciente.</li>
+          <li><strong>Ego:</strong> Mediador entre o id e a realidade. Opera pelo princípio da realidade. Em parte consciente, em parte inconsciente.</li>
+          <li><strong>Superego:</strong> Instância moral, internalizou as proibições parentais e sociais. Pode ser consciente ou inconsciente.</li>
+        </ul>
+        <h2>Mecanismos de Defesa</h2>
+        <p>O ego utiliza mecanismos para lidar com as angústias:</p>
+        <ul>
+          <li><strong>Repressão:</strong> Afastar do consciente conteúdos indesejáveis</li>
+          <li><strong>Projeção:</strong> Atribuir ao outro sentimentos próprios não aceitos</li>
+          <li><strong>Regressão:</strong> Retornar a comportamentos de fases anteriores do desenvolvimento</li>
+          <li><strong>Sublimação:</strong> Desviar a pulsão para fins socialmente aceitos (arte, ciência)</li>
+          <li><strong>Racionalização:</strong> Dar explicações racionais para atos irracionais</li>
+        </ul>
+        <h2>Teoria do Desenvolvimento Psicossexual</h2>
+        <p>Freud propôs que o desenvolvimento ocorre em fases, cada uma centrada em uma zona erógena:</p>
+        <ul>
+          <li><strong>Oral</strong> (0–1 ano) · <strong>Anal</strong> (1–3 anos) · <strong>Fálica</strong> (3–6 anos)</li>
+          <li><strong>Latência</strong> (6–puberdade) · <strong>Genital</strong> (puberdade em diante)</li>
+        </ul>
+        <div class="gold-box">
+          <strong>🔄 Pós-Freudiano:</strong> A Psicanálise evoluiu com autores como Carl Jung (Psicologia Analítica), Alfred Adler (Psicologia Individual), Melanie Klein (Relações Objetais), Donald Winnicott e Jacques Lacan.
+        </div>
+        <h2>Método Psicanalítico</h2>
+        <p>As técnicas desenvolvidas por Freud incluem: <strong>associação livre</strong> (o paciente fala tudo o que lhe vem à mente), <strong>interpretação dos sonhos</strong> ("via régia para o inconsciente"), análise dos <strong>atos falhos</strong> e dos <strong>chistes</strong>.</p>
+      `
+    },
+    brasil: {
+      title: 'Psicologia no Brasil',
+      badge: 'História da Psicologia',
+      duration: '20 min',
+      content: `
+        <h2>História da Psicologia no Brasil</h2>
+        <p>O desenvolvimento da Psicologia no Brasil percorreu um longo caminho antes de ser reconhecida como profissão. Esse processo está ligado à história social, política e científica do país.</p>
+        <h2>Primeiros Passos (séc. XIX – início XX)</h2>
+        <p>As primeiras práticas psicológicas no Brasil surgem no contexto de hospícios e hospitais psiquiátricos. A <strong>Santa Casa de Misericórdia</strong> e o <strong>Hospício Pedro II</strong> (Rio de Janeiro, 1852) foram espaços onde se desenvolveram as primeiras reflexões sobre a mente humana no país.</p>
+        <p>Nomes como <strong>Manoel Bomfim</strong> (1868–1932), que realizou pesquisas experimentais na Escola Normal do Rio de Janeiro, são pioneiros da Psicologia científica brasileira.</p>
+        <h2>A Regulamentação: 27 de agosto de 1962</h2>
+        <div class="highlight-box">
+          <strong>📅 Data histórica:</strong> A profissão de psicólogo foi regulamentada no Brasil pela <strong>Lei n.º 4.119, de 27 de agosto de 1962</strong>, durante o governo de João Goulart. Essa data é celebrada como o <strong>Dia do Psicólogo</strong>.
+        </div>
+        <p>A mesma lei criou os primeiros currículos mínimos dos cursos de Psicologia, estabelecendo a formação em 5 anos com estágios supervisionados.</p>
+        <h2>O CFP e os CRPs</h2>
+        <p>Em <strong>1971</strong>, foi criado o <strong>Conselho Federal de Psicologia (CFP)</strong> e os Conselhos Regionais de Psicologia (CRPs), que passaram a regulamentar e fiscalizar o exercício da profissão em todo o Brasil.</p>
+        <h2>Principais Influências Teóricas no Brasil</h2>
+        <ul>
+          <li><strong>Psicanálise:</strong> Grande influência desde os anos 1920–30; a psicanalista <strong>Virgínia Leone Bicudo</strong> foi uma pioneira importante</li>
+          <li><strong>Behaviorismo:</strong> Forte influência nos anos 1960–70, especialmente com a vinda de pesquisadores norte-americanos</li>
+          <li><strong>Psicologia Humanista:</strong> Influência de Carl Rogers a partir dos anos 1970</li>
+          <li><strong>Psicologia Sócio-histórica de Vygotsky:</strong> Ganhou força nos anos 1980–90</li>
+        </ul>
+        <h2>Psicologia e Ditadura Militar (1964–1985)</h2>
+        <p>Durante a ditadura, a Psicologia foi usada tanto para fins repressivos (triagem de "subversivos") quanto como espaço de resistência. O movimento de <strong>Psicologia da Libertação</strong>, influenciado por Paulo Freire, propôs uma Psicologia comprometida com os setores populares.</p>
+        <div class="gold-box">
+          <strong>🌱 Hoje:</strong> O Brasil possui o maior número de psicólogos por habitante do mundo — mais de <strong>400.000</strong> psicólogos registrados. A profissão é altamente feminizada (~90% mulheres).
+        </div>
+      `
+    }
+  },
+  comportamental: {
+    behaviorismo: {
+      title: 'Behaviorismo Clássico',
+      badge: 'Psicologia Comportamental',
+      duration: '25 min',
+      content: `
+        <h2>O que é o Behaviorismo?</h2>
+        <p>O Behaviorismo (ou Comportamentalismo) é uma escola da Psicologia que propõe estudar apenas o que é <strong>observável e mensurável</strong>: o comportamento. Rejeitou o estudo da mente, da consciência e dos estados mentais internos por considerá-los não científicos.</p>
+        <div class="highlight-box">
+          <strong>📌 Manifesto Behaviorista:</strong> Em 1913, John B. Watson publicou o artigo <em>"Psychology as the Behaviorist Views It"</em> — considerado o texto fundador do Behaviorismo. Ele propôs transformar a Psicologia em uma "ciência natural pura" baseada em estímulo-resposta (E-R).
+        </div>
+        <h2>John B. Watson (1878–1958)</h2>
+        <p>Watson foi o fundador e principal defensor do Behaviorismo clássico. Influenciado pelos experimentos de Pavlov, propôs que todo comportamento humano era resultado de condicionamentos — e que, portanto, era possível moldar qualquer pessoa em qualquer direção:</p>
+        <div class="gold-box">
+          <em>"Dê-me uma dúzia de crianças saudáveis... e eu me comprometo a tornar qualquer uma delas em qualquer tipo de especialista que eu queira selecionar — médico, advogado, artista, comerciante, chefe ou até mendigo e ladrão."</em><br>
+          <strong style="font-size:12px">— Watson, 1924</strong>
+        </div>
+        <h2>O Experimento do Pequeno Albert</h2>
+        <p>O experimento mais famoso (e eticamente problemático) de Watson: o bebê Albert foi condicionado a temer um rato branco ao associá-lo a um som alto e assustador. Demonstrou que medos podiam ser <strong>aprendidos</strong> por condicionamento.</p>
+        <h2>Pressupostos do Behaviorismo</h2>
+        <ul>
+          <li><strong>Objetivismo:</strong> Só comportamentos observáveis são objeto de estudo</li>
+          <li><strong>Determinismo ambiental:</strong> O ambiente molda o comportamento</li>
+          <li><strong>Anti-mentalismo:</strong> Rejeição de conceitos como mente, vontade, consciência</li>
+          <li><strong>Continuidade evolutiva:</strong> Princípios aprendidos em animais aplicam-se a humanos</li>
+        </ul>
+        <h2>Tipos de Behaviorismo</h2>
+        <ul>
+          <li><strong>Behaviorismo Metodológico (Watson):</strong> Estuda apenas o comportamento; nega ou ignora eventos mentais</li>
+          <li><strong>Behaviorismo Radical (Skinner):</strong> Inclui eventos privados (pensamentos, sentimentos) como comportamentos — mas também sujeitos às leis do comportamento</li>
+          <li><strong>Neobehaviorismo (Tolman, Hull):</strong> Admite variáveis intervenientes internas</li>
+        </ul>
+      `
+    },
+    pavlov: {
+      title: 'Condicionamento Clássico',
+      badge: 'Psicologia Comportamental',
+      duration: '22 min',
+      content: `
+        <h2>Ivan Pavlov e o Condicionamento Clássico</h2>
+        <p>Ivan Pavlov (1849–1936) foi um fisiologista russo que, enquanto estudava a digestão de cães, descobriu acidentalmente o <strong>condicionamento clássico</strong>. Ganhou o Prêmio Nobel de Fisiologia em 1904.</p>
+        <p>Pavlov observou que os cães começavam a salivar antes mesmo da comida aparecer — apenas ao ver o assistente que trazia a comida. Esse fenômeno ficou conhecido como <strong>"reflexos psíquicos"</strong>.</p>
+        <div class="highlight-box">
+          <strong>🔬 O Experimento:</strong> Um sino (estímulo neutro) era tocado antes de apresentar comida (estímulo incondicionado). Após repetições, o sino sozinho provocava salivação — tornando-se um estímulo condicionado.
+        </div>
+        <h2>Conceitos Fundamentais</h2>
+        <ul>
+          <li><strong>Estímulo Incondicionado (EI):</strong> Estímulo que naturalmente produz resposta (ex.: comida → salivação)</li>
+          <li><strong>Resposta Incondicionada (RI):</strong> Resposta natural ao EI (ex.: salivação à comida)</li>
+          <li><strong>Estímulo Neutro (EN):</strong> Estímulo que inicialmente não produz resposta (ex.: sino)</li>
+          <li><strong>Estímulo Condicionado (EC):</strong> Após emparelhamento, o EN passa a produzir resposta (ex.: sino → salivação)</li>
+          <li><strong>Resposta Condicionada (RC):</strong> Resposta aprendida ao EC (ex.: salivação ao sino)</li>
+        </ul>
+        <h2>Fenômenos do Condicionamento Clássico</h2>
+        <ul>
+          <li><strong>Aquisição:</strong> Fase de aprendizagem, com repetidas apresentações de EC + EI</li>
+          <li><strong>Extinção:</strong> Quando o EC é apresentado repetidamente sem o EI, a RC diminui</li>
+          <li><strong>Recuperação espontânea:</strong> Após extinção, a RC pode reaparecer espontaneamente</li>
+          <li><strong>Generalização:</strong> Estímulos semelhantes ao EC também produzem RC</li>
+          <li><strong>Discriminação:</strong> Aprender a responder apenas ao EC específico, não a estímulos similares</li>
+        </ul>
+        <h2>Aplicações do Condicionamento Clássico</h2>
+        <ul>
+          <li><strong>Fobias:</strong> Surgem por condicionamento acidental (ex.: acidente de carro → fobia de dirigir)</li>
+          <li><strong>Terapia de Dessensibilização:</strong> Extinção gradual de respostas de medo</li>
+          <li><strong>Publicidade:</strong> Produtos associados a estímulos positivos (celebridades, natureza)</li>
+          <li><strong>Preferências alimentares:</strong> Aversão condicionada após enjoo associado a um alimento</li>
+        </ul>
+        <div class="gold-box">
+          <strong>💡 Na clínica:</strong> A Terapia de Aversão usa condicionamento clássico para tratar vícios — associando o comportamento problemático a estímulos desagradáveis.
+        </div>
+      `
+    },
+    skinner: {
+      title: 'Condicionamento Operante',
+      badge: 'Psicologia Comportamental',
+      duration: '28 min',
+      content: `
+        <h2>B.F. Skinner e o Behaviorismo Radical</h2>
+        <p>Burrhus Frederic Skinner (1904–1990) é o psicólogo behaviorista mais influente do século XX. Desenvolveu o conceito de <strong>condicionamento operante</strong>, que estuda como as consequências do comportamento influenciam sua frequência futura.</p>
+        <div class="highlight-box">
+          <strong>Diferença fundamental:</strong> Pavlov estudou respostas <em>eliciadas</em> (provocadas pelo estímulo). Skinner estudou comportamentos <em>emitidos</em> (que operam sobre o ambiente e produzem consequências).
+        </div>
+        <h2>Lei do Efeito de Thorndike</h2>
+        <p>Antes de Skinner, Edward Thorndike (1874–1949) formulou a <strong>Lei do Efeito</strong>: comportamentos seguidos de consequências satisfatórias tendem a ser repetidos; comportamentos seguidos de consequências desagradáveis tendem a ser suprimidos.</p>
+        <h2>Conceitos do Condicionamento Operante</h2>
+        <h3>Reforçamento</h3>
+        <ul>
+          <li><strong>Reforço Positivo:</strong> Apresentar estímulo agradável após o comportamento → aumenta a frequência (ex.: elogio após tarefa bem-feita)</li>
+          <li><strong>Reforço Negativo:</strong> Retirar estímulo aversivo após o comportamento → aumenta a frequência (ex.: tirar dor de cabeça tomando remédio → reforça tomar remédio)</li>
+        </ul>
+        <h3>Punição</h3>
+        <ul>
+          <li><strong>Punição Positiva:</strong> Apresentar estímulo aversivo → diminui a frequência (ex.: levar multa ao estacionar errado)</li>
+          <li><strong>Punição Negativa:</strong> Retirar estímulo agradável → diminui a frequência (ex.: suspender videogame após comportamento inadequado)</li>
+        </ul>
+        <h2>Esquemas de Reforçamento</h2>
+        <p>Skinner descobriu que a <em>frequência</em> do reforçamento afeta a resistência à extinção:</p>
+        <ul>
+          <li><strong>Reforçamento Contínuo:</strong> Todo comportamento é reforçado (aprendizado rápido, extinção rápida)</li>
+          <li><strong>Reforçamento Intermitente:</strong> Nem todo comportamento é reforçado (aprendizado mais lento, extinção muito mais lenta)</li>
+          <li><strong>Esquema de Razão Fixa:</strong> Reforço após número fixo de respostas (ex.: produção industrial)</li>
+          <li><strong>Esquema de Intervalo Variável:</strong> Reforço em intervalos imprevisíveis → maior resistência à extinção (como caça-níqueis!)</li>
+        </ul>
+        <div class="gold-box">
+          <strong>🎰 O caça-níqueis:</strong> Opera em esquema de intervalo variável — o reforço é imprevisível, o que torna o comportamento extremamente resistente à extinção. Isso explica o vício em jogos.
+        </div>
+        <h2>Modelagem e Análise do Comportamento</h2>
+        <p>A <strong>modelagem</strong> é o processo de reforçar aproximações sucessivas ao comportamento desejado. É a base do treinamento animal e de técnicas de ensino.</p>
+        <p>A <strong>Análise do Comportamento Aplicada (ABA)</strong>, baseada nos princípios de Skinner, é amplamente usada no tratamento de autismo e outros transtornos do desenvolvimento.</p>
+      `
+    },
+    cognitivo: {
+      title: 'Terapia Cognitivo-Comportamental',
+      badge: 'Psicologia Comportamental',
+      duration: '26 min',
+      content: `
+        <h2>A Revolução Cognitiva</h2>
+        <p>Nos anos 1950–60, o Behaviorismo puro começou a ser questionado. Pesquisadores perceberam que entre o estímulo e a resposta existiam processos cognitivos (pensamentos, crenças, interpretações) que mediavam o comportamento. Nascia a <strong>Psicologia Cognitiva</strong>.</p>
+        <h2>Aaron Beck e a Terapia Cognitiva</h2>
+        <p>Aaron Beck (1921–2021), psiquiatra americano, desenvolveu a <strong>Terapia Cognitiva</strong> na década de 1960, inicialmente para tratar depressão. Observou que pacientes deprimidos tinham padrões sistemáticos de pensamento negativo — a chamada <strong>"tríade cognitiva"</strong>:</p>
+        <ul>
+          <li>Visão negativa de si mesmo</li>
+          <li>Visão negativa do mundo</li>
+          <li>Visão negativa do futuro</li>
+        </ul>
+        <h2>Distorções Cognitivas</h2>
+        <p>Erros sistemáticos de pensamento que alimentam sofrimento emocional:</p>
+        <ul>
+          <li><strong>Pensamento tudo-ou-nada:</strong> Ver as coisas em termos absolutos (certo/errado, bom/mau)</li>
+          <li><strong>Catastrofização:</strong> Prever o pior cenário possível</li>
+          <li><strong>Leitura mental:</strong> Assumir que sabe o que os outros pensam</li>
+          <li><strong>Personalização:</strong> Assumir responsabilidade excessiva por eventos externos</li>
+          <li><strong>Filtro mental:</strong> Focar apenas nos aspectos negativos</li>
+          <li><strong>Generalização excessiva:</strong> Uma ocorrência negativa vira regra universal</li>
+        </ul>
+        <h2>Albert Ellis e a REBT</h2>
+        <p>Albert Ellis (1913–2007) criou a <strong>Terapia Racional-Emotiva Comportamental (REBT)</strong>. Seu modelo ABC descreve como:</p>
+        <ul>
+          <li><strong>A</strong> (Adversidade) → Evento ativador</li>
+          <li><strong>B</strong> (Beliefs) → Crenças sobre o evento</li>
+          <li><strong>C</strong> (Consequence) → Consequências emocionais e comportamentais</li>
+        </ul>
+        <p>O sofrimento não vem do evento (A), mas das crenças irracionais (B) sobre ele.</p>
+        <div class="highlight-box">
+          <strong>🧠 TCC hoje:</strong> A Terapia Cognitivo-Comportamental é considerada o tratamento psicológico com maior evidência científica para depressão, ansiedade, fobias, TOC, TEPT, transtornos alimentares e muitos outros problemas.
+        </div>
+        <h2>Técnicas da TCC</h2>
+        <ul>
+          <li><strong>Registro de pensamentos:</strong> Identificar e registrar pensamentos automáticos</li>
+          <li><strong>Questionamento socrático:</strong> Questionar a validade e utilidade dos pensamentos</li>
+          <li><strong>Experimentos comportamentais:</strong> Testar crenças na prática</li>
+          <li><strong>Exposição gradual:</strong> Enfrentar progressivamente situações temidas</li>
+          <li><strong>Ativação comportamental:</strong> Aumentar engajamento em atividades prazerosas (para depressão)</li>
+        </ul>
+        <h2>Terceira Onda da TCC</h2>
+        <p>As abordagens de "terceira onda" integram mindfulness e aceitação:</p>
+        <ul>
+          <li><strong>ACT</strong> — Terapia de Aceitação e Compromisso (Steven Hayes)</li>
+          <li><strong>DBT</strong> — Terapia Comportamental Dialética (Marsha Linehan) para TPB</li>
+          <li><strong>MBCT</strong> — Terapia Cognitiva Baseada em Mindfulness</li>
+        </ul>
+      `
+    },
+    aplicacoes: {
+      title: 'Aplicações Clínicas',
+      badge: 'Psicologia Comportamental',
+      duration: '20 min',
+      content: `
+        <h2>Psicologia Comportamental na Prática Clínica</h2>
+        <p>Os princípios comportamentais têm ampla aplicação clínica, educacional e organizacional. A <strong>Análise do Comportamento Aplicada (ABA)</strong> é a aplicação sistemática dos princípios de Skinner para modificar comportamentos humana e clinicamente relevantes.</p>
+        <h2>Principais Aplicações</h2>
+        <h3>Transtorno do Espectro Autista (TEA)</h3>
+        <p>A ABA é a intervenção com maior evidência científica para o TEA. Técnicas como <strong>DTT (Discrete Trial Training)</strong> e <strong>PRT (Pivotal Response Treatment)</strong> utilizam reforçamento para ensinar habilidades de comunicação, sociais e de autocuidado.</p>
+        <h3>Transtornos de Ansiedade</h3>
+        <ul>
+          <li><strong>Exposição e Prevenção de Resposta (EPR):</strong> Tratamento de escolha para TOC</li>
+          <li><strong>Dessensibilização Sistemática:</strong> Para fobias específicas (Wolpe)</li>
+          <li><strong>Exposição Prolongada:</strong> Para TEPT</li>
+        </ul>
+        <h3>Transtornos do Humor</h3>
+        <p>A <strong>Ativação Comportamental</strong> para depressão baseia-se no princípio de que o comportamento influencia o humor — aumentar atividades prazerosas e com significado melhora o estado depressivo.</p>
+        <h2>Modificação de Comportamento</h2>
+        <p>Técnicas usadas em contextos educacionais e organizacionais:</p>
+        <ul>
+          <li><strong>Economia de fichas:</strong> Sistema de recompensas com fichas trocáveis por prêmios</li>
+          <li><strong>Contrato comportamental:</strong> Acordo escrito sobre comportamentos e consequências</li>
+          <li><strong>Biofeedback:</strong> Uso de equipamentos para monitorar e controlar respostas fisiológicas</li>
+        </ul>
+        <div class="gold-box">
+          <strong>⚠️ Ética na Modificação de Comportamento:</strong> O uso de punição é eticamente questionável. A preferência atual é pelo reforçamento positivo e abordagens que respeitem a dignidade do cliente.
+        </div>
+      `
+    }
+  },
+  social: {
+    fundamentos: {
+      title: 'Fundamentos da Psicologia Social',
+      badge: 'Psicologia Social',
+      duration: '22 min',
+      content: `
+        <h2>O que é Psicologia Social?</h2>
+        <p>A Psicologia Social estuda como os pensamentos, sentimentos e comportamentos das pessoas são influenciados pela presença real, imaginada ou implícita de outras pessoas (Gordon Allport, 1954). É uma área de fronteira entre a Psicologia e a Sociologia.</p>
+        <div class="highlight-box">
+          <strong>📌 Questão central:</strong> Como o contexto social molda o indivíduo? E como o indivíduo molda o contexto social?
+        </div>
+        <h2>Origens Históricas</h2>
+        <p>Os primeiros experimentos de Psicologia Social remontam ao final do século XIX. <strong>Norman Triplett</strong> (1898) realizou o que é considerado o primeiro experimento social: ciclistas pedalavam mais rápido quando competindo com outros do que sozinhos — fenômeno chamado de <strong>facilitação social</strong>.</p>
+        <h2>Grandes Temas</h2>
+        <ul>
+          <li><strong>Cognição Social:</strong> Como percebemos e compreendemos outras pessoas</li>
+          <li><strong>Influência Social:</strong> Como somos afetados pelo comportamento dos outros</li>
+          <li><strong>Atitudes e Mudança:</strong> Formação e modificação de atitudes</li>
+          <li><strong>Relações Intergrupais:</strong> Preconceito, discriminação, conflito entre grupos</li>
+          <li><strong>Atração e Relações Interpessoais:</strong> O que nos aproxima dos outros</li>
+          <li><strong>Comportamento Pró-social e Agressão</strong></li>
+        </ul>
+        <h2>Atribuição Causal</h2>
+        <p>Como explicamos o comportamento das pessoas? A <strong>Teoria da Atribuição</strong> (Fritz Heider, 1958) estuda como atribuímos causas aos comportamentos:</p>
+        <ul>
+          <li><strong>Atribuição interna (disposicional):</strong> O comportamento é causado por características da pessoa (personalidade, habilidade)</li>
+          <li><strong>Atribuição externa (situacional):</strong> O comportamento é causado pelo contexto, circunstâncias</li>
+        </ul>
+        <div class="gold-box">
+          <strong>🎯 Erro Fundamental de Atribuição:</strong> Tendemos a superestimar fatores disposicionais e subestimar fatores situacionais ao explicar o comportamento dos <em>outros</em> — mas fazemos o oposto para nós mesmos (efeito ator-observador).
+        </div>
+        <h2>Cognição Social</h2>
+        <p>Usamos <strong>esquemas</strong> (estruturas mentais de conhecimento organizado) para processar informações sociais com eficiência. Os <strong>estereótipos</strong> são esquemas sobre grupos sociais — simplificam o processamento, mas podem gerar preconceito.</p>
+        <p>A <strong>heurística da representatividade</strong> e a <strong>heurística da disponibilidade</strong> (Kahneman & Tversky) são atalhos cognitivos que frequentemente nos levam a julgamentos enviesados sobre pessoas e grupos.</p>
+      `
+    },
+    influencia: {
+      title: 'Influência Social',
+      badge: 'Psicologia Social',
+      duration: '26 min',
+      content: `
+        <h2>Como Somos Influenciados pelos Outros</h2>
+        <p>A influência social é um dos tópicos mais estudados — e mais perturbadores — da Psicologia Social. Experimentos clássicos revelaram até que ponto somos moldados pelo contexto e pelo grupo.</p>
+        <h2>Conformismo: Asch (1951)</h2>
+        <p>Solomon Asch realizou experimentos sobre conformismo. Participantes deviam julgar qual linha tinha o mesmo comprimento que uma linha-modelo — tarefa simples e óbvia. Mas quando os outros membros do grupo (cúmplices do experimentador) davam respostas erradas, <strong>75%</strong> dos participantes se conformaram ao menos uma vez.</p>
+        <div class="highlight-box">
+          <strong>🔍 Conclusão de Asch:</strong> As pessoas se conformam por duas razões: <em>influência informacional</em> (acham que os outros sabem mais) e <em>influência normativa</em> (não querem ser diferentes ou rejeitadas).
+        </div>
+        <h2>Obediência à Autoridade: Milgram (1963)</h2>
+        <p>Stanley Milgram realizou o experimento mais famoso — e controverso — da Psicologia Social. Participantes recebiam ordem de um "cientista" para aplicar choques elétricos crescentes em um "aluno" (ator) que errava respostas.</p>
+        <p><strong>65%</strong> dos participantes foram até o nível máximo de choque (450V, marcado "Perigo: Choque Severo"), mesmo ouvindo gritos de dor. O experimento mostrou como a autoridade pode levar pessoas comuns a cometer atos extremamente prejudiciais.</p>
+        <div class="gold-box">
+          <strong>💡 "Banalidade do Mal":</strong> Hannah Arendt, analisando o julgamento de Adolf Eichmann, cunhou esse conceito — a ideia de que grandes atrocidades podem ser cometidas por pessoas comuns que simplesmente obedecem ordens.
+        </div>
+        <h2>Normas Sociais e Comportamento</h2>
+        <p><strong>Normas descritivas:</strong> O que as pessoas fazem (ex.: "a maioria das pessoas recicla neste bairro")<br>
+        <strong>Normas injuntivas:</strong> O que as pessoas devem fazer (ex.: "não jogue lixo no chão")</p>
+        <p>Pesquisas mostram que normas descritivas frequentemente têm mais impacto no comportamento do que normas injuntivas.</p>
+        <h2>Facilitação e Inibição Social</h2>
+        <ul>
+          <li><strong>Facilitação Social:</strong> A presença de outros melhora o desempenho em tarefas simples ou bem aprendidas</li>
+          <li><strong>Inibição Social:</strong> A presença de outros piora o desempenho em tarefas difíceis ou novas</li>
+          <li><strong>Vadiagem Social (social loafing):</strong> Em grupo, as pessoas se esforçam menos do que individualmente</li>
+        </ul>
+        <h2>Polarização de Grupo</h2>
+        <p>Após discussão em grupo, as posições individuais tendem a se tornar mais extremas na direção da posição dominante pré-discussão. Isso explica radicalização política e tomada de decisões arriscadas em grupos.</p>
+      `
+    },
+    grupos: {
+      title: 'Dinâmica de Grupos',
+      badge: 'Psicologia Social',
+      duration: '20 min',
+      content: `
+        <h2>O que é um Grupo?</h2>
+        <p>Um grupo é formado por duas ou mais pessoas que interagem, compartilham objetivos comuns, percebem-se como membros do mesmo grupo e são interdependentes. Grupo <strong>não</strong> é apenas uma coleção de indivíduos.</p>
+        <h2>Tipos de Grupos</h2>
+        <ul>
+          <li><strong>Grupos primários:</strong> Pequenos, com interação face a face, laços afetivos fortes (família, amizades)</li>
+          <li><strong>Grupos secundários:</strong> Maiores, relações mais formais e impessoais (empresa, partido político)</li>
+          <li><strong>Grupos de referência:</strong> Grupos com os quais nos comparamos e cujos padrões adotamos</li>
+          <li><strong>Grupos de pertencimento (endogrupo):</strong> "Nós" — grupos dos quais fazemos parte</li>
+          <li><strong>Grupos externos (exogrupo):</strong> "Eles" — grupos dos quais não fazemos parte</li>
+        </ul>
+        <h2>Processos de Grupo</h2>
+        <h3>Papéis Sociais</h3>
+        <p>Em qualquer grupo, os membros assumem papéis — padrões de comportamento esperados de quem ocupa determinada posição. O <strong>Experimento da Prisão de Stanford</strong> (Zimbardo, 1971) demonstrou dramaticamente como papéis podem alterar o comportamento.</p>
+        <h3>Pensamento de Grupo (Groupthink)</h3>
+        <p>Irving Janis (1972) identificou o <em>groupthink</em>: em grupos coesos e sob pressão, a busca pela harmonia e o consenso podem sobrepor-se ao pensamento crítico, levando a decisões ruins. Sintomas incluem: ilusão de invulnerabilidade, racionalização coletiva, pressão sobre dissidentes.</p>
+        <div class="highlight-box">
+          <strong>🚀 Exemplo histórico:</strong> A invasão da Baía dos Porcos (Cuba, 1961) e o desastre do ônibus espacial Challenger são exemplos clássicos de decisões afetadas pelo pensamento de grupo.
+        </div>
+        <h2>Liderança</h2>
+        <p>Principais teorias de liderança:</p>
+        <ul>
+          <li><strong>Teoria dos Traços:</strong> Líderes nascem com características específicas</li>
+          <li><strong>Teoria Situacional:</strong> Liderança eficaz depende do contexto</li>
+          <li><strong>Liderança Transformacional:</strong> Inspirar e motivar seguidores para além do interesse próprio</li>
+          <li><strong>Liderança Transacional:</strong> Baseada em recompensas e punições</li>
+        </ul>
+        <h2>Kurt Lewin e a Dinâmica de Grupos</h2>
+        <p>Kurt Lewin (1890–1947) é considerado o fundador da Dinâmica de Grupos. Sua <strong>Teoria do Campo</strong> propôs que o comportamento é função da pessoa e do ambiente: <em>C = f(P, A)</em>. Lewin também estudou os efeitos de diferentes estilos de liderança (autoritário, democrático, laissez-faire) no desempenho e clima de grupos.</p>
+      `
+    },
+    preconceito: {
+      title: 'Preconceito e Discriminação',
+      badge: 'Psicologia Social',
+      duration: '24 min',
+      content: `
+        <h2>Definições Fundamentais</h2>
+        <p>É essencial distinguir três conceitos relacionados mas distintos:</p>
+        <ul>
+          <li><strong>Estereótipo:</strong> Crenças generalizadas sobre membros de um grupo (componente cognitivo)</li>
+          <li><strong>Preconceito:</strong> Atitude negativa em relação a membros de um grupo, baseada apenas na sua pertença (componente afetivo)</li>
+          <li><strong>Discriminação:</strong> Comportamento negativo direcionado a membros de um grupo (componente comportamental)</li>
+        </ul>
+        <div class="highlight-box">
+          <strong>📌 Importante:</strong> Preconceito e discriminação não andam necessariamente juntos. É possível ter preconceito sem discriminar (quando normas sociais o inibem) e discriminar sem preconceito consciente (discriminação institucional).
+        </div>
+        <h2>Origens do Preconceito</h2>
+        <h3>Teoria da Identidade Social (Tajfel & Turner)</h3>
+        <p>Henri Tajfel demonstrou que a simples categorização em grupos — mesmo aleatória — já produz favoritismo pelo endogrupo. As pessoas derivam parte de sua autoestima da pertença a grupos, buscando que seu grupo seja visto positivamente.</p>
+        <h3>Hipótese do Conflito Realista (Sherif)</h3>
+        <p>Muzafer Sherif, no famoso <strong>Experimento da Caverna dos Ladrões</strong> (Robbers Cave, 1954), mostrou que a competição por recursos escassos gera hostilidade entre grupos. A cooperação em torno de objetivos superordenados pode reduzir o conflito.</p>
+        <h2>Preconceito Implícito</h2>
+        <p>O <strong>Teste de Associação Implícita (IAT)</strong>, desenvolvido por Greenwald e Banaji, mede atitudes inconscientes. Pesquisas mostram que a maioria das pessoas tem preconceitos implícitos mesmo quando rejeitam conscientemente atitudes preconceituosas.</p>
+        <div class="gold-box">
+          <strong>🌎 Racismo no Brasil:</strong> O Brasil tem uma história de racismo estrutural que se manifesta em desigualdades de renda, acesso à saúde, educação, segurança e representação. A Psicologia brasileira tem cada vez mais se engajado nessas questões (CFP, 2017: "Relações Raciais: Referências Técnicas para Prática Psicológica").
+        </div>
+        <h2>Redução do Preconceito</h2>
+        <p>A <strong>Hipótese do Contato</strong> (Gordon Allport) propõe que o contato intergrupal pode reduzir preconceito quando ocorre com: <em>igualdade de status, objetivos comuns, cooperação, suporte institucional</em>. Outros métodos incluem educação sobre diversidade, treinamento de viés inconsciente e políticas de representação.</p>
+      `
+    },
+    identidade: {
+      title: 'Identidade Social',
+      badge: 'Psicologia Social',
+      duration: '20 min',
+      content: `
+        <h2>Identidade Social e Pessoal</h2>
+        <p>A <strong>Teoria da Identidade Social</strong> (Henri Tajfel e John Turner, 1979) é uma das teorias mais influentes da Psicologia Social. Propõe que o autoconceito das pessoas inclui tanto a <em>identidade pessoal</em> (características individuais) quanto a <em>identidade social</em> (grupos a que pertencem).</p>
+        <h2>Processos de Categorização</h2>
+        <p>As pessoas categorizam o mundo social em grupos ("nós" e "eles"). Esse processo é automático e serve para simplificar a realidade social. A categorização leva a:</p>
+        <ul>
+          <li><strong>Acentuação das diferenças entre grupos</strong></li>
+          <li><strong>Acentuação das semelhanças dentro do grupo</strong></li>
+          <li><strong>Favoritismo endogrupal</strong></li>
+        </ul>
+        <h2>Autoestima e Identidade de Grupo</h2>
+        <p>As pessoas buscam manter uma <strong>identidade social positiva</strong>. Quando o grupo de pertencimento é desvalorizado, podem adotar diferentes estratégias:</p>
+        <ul>
+          <li><strong>Mobilidade individual:</strong> Sair do grupo (quando possível)</li>
+          <li><strong>Criatividade social:</strong> Redefinir as dimensões de comparação</li>
+          <li><strong>Competição social:</strong> Desafiar a superioridade do exogrupo</li>
+        </ul>
+        <div class="highlight-box">
+          <strong>💡 Teoria da Autocategorização (Turner):</strong> Complementando Tajfel, Turner propôs que o "eu" flutua entre diferentes níveis de categorização — ora nos vemos como indivíduos únicos, ora como membros de grupos.
+        </div>
+        <h2>Identidade e Interseccionalidade</h2>
+        <p>O conceito de <strong>interseccionalidade</strong> (Kimberlé Crenshaw, 1989) aponta que as identidades sociais (raça, gênero, classe, sexualidade) não operam de forma independente — intersectam-se e criam formas específicas de privilégio ou opressão.</p>
+        <h2>Estigma Social</h2>
+        <p>Erving Goffman (1963) analisou o <strong>estigma</strong> — um atributo que desacredita o indivíduo socialmente. Pessoas estigmatizadas desenvolvem estratégias para gerenciar sua identidade: <em>passing</em> (esconder o estigma), <em>covering</em> (minimizá-lo), ou assumir e politizar a identidade.</p>
+      `
+    }
+  },
+  profissao: {
+    codigo: {
+      title: 'Código de Ética do Psicólogo',
+      badge: 'Psicologia e Profissão',
+      duration: '30 min',
+      content: `
+        <h2>O Código de Ética Profissional do Psicólogo</h2>
+        <p>O atual <strong>Código de Ética Profissional do Psicólogo</strong> foi aprovado pelo Conselho Federal de Psicologia em 27 de agosto de 2005 (Resolução CFP nº 010/05) e entrou em vigor em 27 de agosto de 2005 — data coincidente com o Dia do Psicólogo.</p>
+        <div class="highlight-box">
+          <strong>📋 Estrutura do Código:</strong> O Código é organizado em Preâmbulo, 15 Princípios Fundamentais e artigos que descrevem os Direitos e Deveres do psicólogo, vedações (o que é proibido) e disposições finais.
+        </div>
+        <h2>Preâmbulo e Princípios Fundamentais</h2>
+        <p>O Preâmbulo estabelece que a Psicologia é uma profissão e uma ciência que busca o bem-estar e a plena expressão do desenvolvimento humano. Os princípios incluem:</p>
+        <ul>
+          <li><strong>I.</strong> O psicólogo baseará seu trabalho no respeito e na promoção da liberdade, da dignidade, da igualdade e da integridade do ser humano</li>
+          <li><strong>II.</strong> Trabalhará com responsabilidade e precisão no relacionamento com os indivíduos</li>
+          <li><strong>III.</strong> Exercerá a profissão com autonomia, não se submetendo a quaisquer pressões que ofendam os princípios estabelecidos</li>
+          <li><strong>IV.</strong> Prestará serviços de qualidade em condições de trabalho dignas e apropriadas</li>
+          <li><strong>V.</strong> Contribuirá para a eliminação de quaisquer formas de negligência, discriminação, exploração, violência, crueldade e opressão</li>
+        </ul>
+        <h2>Sigilo Profissional</h2>
+        <p>O sigilo é um dos pilares da ética psicológica. O psicólogo <strong>deve</strong> manter sigilo sobre informações obtidas no exercício profissional. Exceções ao sigilo:</p>
+        <ul>
+          <li>Risco iminente para o cliente ou terceiros</li>
+          <li>Solicitação do próprio cliente</li>
+          <li>Determinação legal (ex.: ordem judicial)</li>
+          <li>Informações necessárias à equipe de saúde (apenas o necessário)</li>
+        </ul>
+        <div class="gold-box">
+          <strong>⚠️ Atenção:</strong> Mesmo quando o sigilo é quebrado, o psicólogo deve revelar apenas o mínimo necessário e informar previamente o cliente sempre que possível.
+        </div>
+        <h2>Vedações Importantes</h2>
+        <p>O Código proíbe ao psicólogo, entre outras coisas:</p>
+        <ul>
+          <li>Prestar serviços em organizações que submetam pessoas a condições de vida indigna</li>
+          <li>Participar de procedimentos que causem dor, sofrimento deliberado ou qualquer forma de tortura</li>
+          <li>Emitir documentos sem fundamentação e qualidade técnico-científica</li>
+          <li>Induzir a convicções políticas, filosóficas, morais, ideológicas, religiosas ou de qualquer outra natureza</li>
+          <li>Estabelecer com o cliente relacionamento que prejudique o trabalho profissional</li>
+          <li>Cobrar honorários por serviços não realizados</li>
+        </ul>
+        <h2>Relações com Outras Profissões</h2>
+        <p>O psicólogo deve manter relações de respeito com colegas e outras profissões, evitar críticas que depreciem outros profissionais publicamente e trabalhar em equipe de forma ética e colaborativa.</p>
+      `
+    },
+    cfp: {
+      title: 'Conselho Federal de Psicologia',
+      badge: 'Psicologia e Profissão',
+      duration: '18 min',
+      content: `
+        <h2>O Sistema Conselhos</h2>
+        <p>A regulamentação da profissão de psicólogo no Brasil é feita pelo <strong>Sistema Conselhos de Psicologia</strong>, composto pelo Conselho Federal de Psicologia (CFP) e pelos Conselhos Regionais de Psicologia (CRPs), distribuídos por regiões do país.</p>
+        <h2>Conselho Federal de Psicologia (CFP)</h2>
+        <p>Criado pela Lei nº 5.766, de 20 de dezembro de 1971. É uma autarquia federal, com sede em Brasília (DF), que superintende, orienta e disciplina o exercício da profissão em todo o território nacional.</p>
+        <h3>Competências do CFP</h3>
+        <ul>
+          <li>Elaborar e alterar o Código de Ética Profissional</li>
+          <li>Baixar resoluções que regulamentam o exercício da profissão</li>
+          <li>Funcionar como tribunal ético de segunda instância</li>
+          <li>Representar os psicólogos junto a organismos nacionais e internacionais</li>
+          <li>Publicar o jornal oficial da profissão</li>
+        </ul>
+        <h2>Conselhos Regionais (CRPs)</h2>
+        <p>Os CRPs executam, em âmbito regional, as diretrizes do CFP. Competências incluem:</p>
+        <ul>
+          <li>Registrar e conceder carteira profissional aos psicólogos</li>
+          <li>Fiscalizar o exercício da profissão</li>
+          <li>Julgar, em primeira instância, infrações éticas</li>
+          <li>Arrecadar anuidades e taxas</li>
+        </ul>
+        <div class="highlight-box">
+          <strong>📋 Registro profissional:</strong> Para exercer a profissão legalmente no Brasil, o psicólogo deve estar inscrito no CRP de sua região. O número de registro segue o formato CRP-XX/XXXXXX (região/número).
+        </div>
+        <h2>Anuidade e Penalidades</h2>
+        <p>Os psicólogos pagam anuidade ao sistema para manter o registro ativo. O exercício da psicologia sem registro é considerado exercício ilegal da profissão, sujeito a sanções. As infrações éticas podem resultar em: <strong>multa, censura pública, suspensão do exercício ou cassação do registro</strong>.</p>
+        <h2>Principais Resoluções do CFP</h2>
+        <ul>
+          <li><strong>CFP nº 010/05:</strong> Código de Ética Profissional</li>
+          <li><strong>CFP nº 007/03:</strong> Teste psicológicos — vedação de uso e sigilo</li>
+          <li><strong>CFP nº 006/19:</strong> Regulamenta a elaboração de documentos psicológicos</li>
+          <li><strong>CFP nº 011/18:</strong> Orienta a atuação profissional em violência doméstica</li>
+          <li><strong>CFP nº 001/99:</strong> Veda à psicóloga e ao psicólogo participar de atividades que colaborem com a tortura</li>
+        </ul>
+      `
+    },
+    areas: {
+      title: 'Áreas de Atuação do Psicólogo',
+      badge: 'Psicologia e Profissão',
+      duration: '25 min',
+      content: `
+        <h2>A Multiplicidade da Atuação Psicológica</h2>
+        <p>O psicólogo pode atuar em uma grande variedade de contextos. A formação generalista do curso de Psicologia no Brasil prepara o profissional para transitar por diferentes áreas, com especialização possível por meio de pós-graduação.</p>
+        <h2>Principais Áreas</h2>
+        <h3>🛋️ Psicologia Clínica</h3>
+        <p>A área mais tradicional e com maior número de profissionais. Envolve avaliação psicológica, psicodiagnóstico e psicoterapia individual, de casal, familiar ou grupal. O psicólogo clínico pode trabalhar em consultório particular, clínicas, hospitais ou serviços de saúde mental (CAPS, UBS, hospitais gerais).</p>
+        <h3>🏥 Psicologia da Saúde e Hospitalar</h3>
+        <p>Atuação em hospitais, clínicas e serviços de saúde, promovendo bem-estar e apoiando pacientes com doenças crônicas, em processos cirúrgicos, UTI, cuidados paliativos, e suas famílias.</p>
+        <h3>🏫 Psicologia Escolar e Educacional</h3>
+        <p>Atuação em instituições de ensino, voltada para o processo de ensino-aprendizagem, desenvolvimento infantil, relações entre escola, família e comunidade. Vai além de "avaliar e encaminhar" — promove práticas educativas inclusivas e saudáveis.</p>
+        <h3>🏢 Psicologia Organizacional e do Trabalho</h3>
+        <p>Abrange recrutamento e seleção, desenvolvimento de lideranças, clima organizacional, saúde do trabalhador, gestão de conflitos, treinamento e desenvolvimento. O psicólogo organizacional é fundamental para a saúde mental no trabalho.</p>
+        <h3>⚖️ Psicologia Jurídica e Forense</h3>
+        <p>Interface entre Psicologia e Direito. Envolve avaliação de competência para julgamento, mediação de conflitos, atuação em Varas de Família, avaliação de danos psicológicos, trabalho em sistema prisional e socioeducativo.</p>
+        <h3>👥 Psicologia Social e Comunitária</h3>
+        <p>Trabalho com grupos e comunidades vulnerabilizadas, promoção de saúde coletiva, políticas públicas (SUAS, CRAS, CREAS). Fortemente comprometida com a transformação social.</p>
+        <div class="gold-box">
+          <strong>📊 Mercado de trabalho:</strong> O Brasil tem mais de 400.000 psicólogos registrados — o maior número do mundo. Cerca de 60% atua na clínica privada, mas o setor público (SUS, SUAS, sistema socioeducativo) absorve um número crescente de profissionais.
+        </div>
+        <h2>Especialidades Reconhecidas pelo CFP</h2>
+        <p>O CFP reconhece 12 especialidades: Psicologia Clínica, da Saúde, Hospitalar, Educacional, Escolar, do Esporte, Jurídica, do Trânsito, Organizacional, Social, Neuropsicologia e Psicopedagogia.</p>
+      `
+    },
+    documentos: {
+      title: 'Documentos Psicológicos',
+      badge: 'Psicologia e Profissão',
+      duration: '22 min',
+      content: `
+        <h2>Documentos Psicológicos: Definição e Importância</h2>
+        <p>Documentos psicológicos são registros escritos produzidos pelo psicólogo no exercício de suas atividades profissionais. A produção de documentos é regulamentada pela <strong>Resolução CFP nº 006/2019</strong>.</p>
+        <div class="highlight-box">
+          <strong>📋 Princípio fundamental:</strong> Documentos psicológicos devem ser fundamentados em dados coletados e analisados com competência técnica e científica. Nunca devem ser emitidos sem avaliação adequada.
+        </div>
+        <h2>Tipos de Documentos Psicológicos</h2>
+        <h3>Declaração</h3>
+        <p>Documento de conteúdo simples que <strong>confirma</strong> algo. Exemplo: confirmar que determinada pessoa está em acompanhamento psicológico. Não contém diagnóstico, análise ou interpretação. É o documento mais simples.</p>
+        <h3>Atestado Psicológico</h3>
+        <p>Afirma algo sobre a <strong>condição atual</strong> de uma pessoa. Pode atestar, por exemplo, capacidade para determinada atividade, ou necessidade de afastamento por motivos psicológicos. Mais elaborado que a declaração.</p>
+        <h3>Relatório Psicológico</h3>
+        <p>Documento mais completo, que apresenta uma <strong>análise detalhada</strong>: metodologia utilizada, procedimentos realizados, dados coletados, análise e conclusões. É usado em contextos clínicos, educacionais, jurídicos e organizacionais.</p>
+        <h3>Laudo Psicológico</h3>
+        <p>Resultado de uma <strong>avaliação psicológica</strong> mais formal, geralmente utilizando testes e instrumentos padronizados. Contém: identificação, demanda, procedimentos, resultados, análise integrada e conclusões com recomendações.</p>
+        <h3>Parecer Psicológico</h3>
+        <p>Responde a uma questão específica solicitada por outro profissional ou instituição. Requer <strong>opinião técnica fundamentada</strong>. Muito usado no contexto jurídico e em equipes multiprofissionais.</p>
+        <h2>Estrutura do Relatório/Laudo</h2>
+        <ul>
+          <li><strong>Identificação:</strong> Dados do psicólogo e do avaliado</li>
+          <li><strong>Finalidade:</strong> Por que o documento está sendo produzido</li>
+          <li><strong>Procedimentos:</strong> Metodologia, instrumentos e sessões realizadas</li>
+          <li><strong>Resultados:</strong> Dados coletados (observação, entrevistas, testes)</li>
+          <li><strong>Análise:</strong> Interpretação fundamentada dos dados</li>
+          <li><strong>Conclusão:</strong> Resposta objetiva à demanda</li>
+          <li><strong>Assinatura e CRP</strong></li>
+        </ul>
+        <div class="gold-box">
+          <strong>⚠️ Atenção:</strong> Documentos psicológicos só podem ser assinados por psicólogos devidamente registrados no CRP. A falsificação ou emissão de documentos sem fundamento configura infração ética grave.
+        </div>
+      `
+    },
+    regulamentacao: {
+      title: 'Regulamentação Profissional',
+      badge: 'Psicologia e Profissão',
+      duration: '20 min',
+      content: `
+        <h2>Base Legal da Profissão</h2>
+        <p>O exercício da profissão de psicólogo no Brasil é regulamentado por um conjunto de legislações e normas:</p>
+        <ul>
+          <li><strong>Lei nº 4.119/1962:</strong> Regulamenta a profissão e estabelece os cursos de formação</li>
+          <li><strong>Lei nº 5.766/1971:</strong> Cria o CFP e os CRPs</li>
+          <li><strong>Código de Ética (2005):</strong> Normas éticas para o exercício da profissão</li>
+          <li><strong>Resoluções do CFP:</strong> Regulamentações específicas por área e tema</li>
+        </ul>
+        <h2>Formação em Psicologia</h2>
+        <p>As Diretrizes Curriculares Nacionais para os cursos de Psicologia (Resolução CNE/CES nº 5/2011) estabelecem a formação em <strong>5 anos</strong> com carga horária mínima de 4.000 horas, incluindo estágios supervisionados obrigatórios (mínimo 15% da carga total).</p>
+        <h2>Ênfases Curriculares</h2>
+        <p>Os cursos devem oferecer pelo menos duas ênfases curriculares — conjuntos de competências específicas em áreas de atuação. Exemplos: Psicologia Clínica e da Saúde, Psicologia Escolar/Educacional, Psicologia das Organizações, Psicologia Social e Comunitária.</p>
+        <div class="highlight-box">
+          <strong>🎓 Pós-graduação:</strong> A especialização em áreas específicas é feita por meio de: Residência em Psicologia (modelo multiprofissional), Especialização latu sensu (mínimo 360h), Mestrado e Doutorado (stricto sensu).
+        </div>
+        <h2>Exercício Ilegal da Profissão</h2>
+        <p>O exercício da Psicologia sem o devido registro no CRP configura crime de exercício ilegal de profissão (Lei de Contravenções Penais), além de infração ética. É vedado ao psicólogo sem registro atuar em qualquer das áreas da profissão.</p>
+        <h2>Psicólogo no Sistema Único de Saúde (SUS)</h2>
+        <p>O psicólogo integra as equipes de saúde no SUS em diferentes dispositivos:</p>
+        <ul>
+          <li><strong>CAPS</strong> (Centro de Atenção Psicossocial) — saúde mental</li>
+          <li><strong>UBS/ESF</strong> (Unidade Básica de Saúde / Estratégia Saúde da Família)</li>
+          <li><strong>Hospitais gerais e especializados</strong></li>
+          <li><strong>NASF-AB</strong> (Núcleo Ampliado de Saúde da Família)</li>
+        </ul>
+        <h2>Psicólogo no SUAS</h2>
+        <p>No Sistema Único de Assistência Social, o psicólogo atua em:</p>
+        <ul>
+          <li><strong>CRAS</strong> (Centro de Referência de Assistência Social)</li>
+          <li><strong>CREAS</strong> (Centro de Referência Especializado de Assistência Social)</li>
+          <li>Serviços de acolhimento (abrigos, casas-lar)</li>
+        </ul>
+      `
+    }
+  }
+};
+
+const RESOURCES = {
+  historia: [
+    { icon: '📚', bg: '#e8f4f8', title: 'Portal de Livros Abertos da USP', desc: 'Livros gratuitos em PDF sobre História da Psicologia', tag: 'Livros', url: 'https://www.livrosabertos.sibi.usp.br/portaldelivrosUSP/catalog/category/view/id/34' },
+    { icon: '🔬', bg: '#e8f0e8', title: 'BVS-Psi Brasil', desc: 'Principal fonte de periódicos científicos em Psicologia no Brasil', tag: 'Periódicos', url: 'https://www.bvs-psi.org.br/' },
+    { icon: '📖', bg: '#f0e8f4', title: 'SciELO Psicologia', desc: 'Pesquisas atualizadas e artigos científicos em Psicologia', tag: 'Artigos', url: 'https://www.scielo.br/j/ptp/' },
+    { icon: '🎓', bg: '#f4f0e8', title: 'Psico Ativo', desc: 'Portal com artigos sobre História e Psicologia Social', tag: 'Portal', url: 'https://www.psicoativo.com/' },
+    { icon: '💻', bg: '#e8f4f0', title: 'Lúmina UFRGS', desc: 'Cursos abertos gratuitos em Ciências Humanas e Sociais', tag: 'Cursos', url: 'https://lumina.ufrgs.br/' },
+    { icon: '🎬', bg: '#f4e8e8', title: 'Univesp TV', desc: 'Videoaulas com professores de universidades renomadas', tag: 'Vídeo', url: 'https://www.youtube.com/user/univesptv' }
+  ],
+  comportamental: [
+    { icon: '🧪', bg: '#e8f4f8', title: 'BVS-Psi Brasil', desc: 'Periódicos sobre Behaviorismo e Análise do Comportamento', tag: 'Periódicos', url: 'https://www.bvs-psi.org.br/' },
+    { icon: '📗', bg: '#e8f0e8', title: 'Psicologus', desc: 'Cursos sobre Behaviorismo e abordagem comportamental', tag: 'Cursos', url: 'https://www.psicologus.com.br/' },
+    { icon: '🎓', bg: '#f0e8f4', title: 'Coursera – Intro to Psychology', desc: 'Curso introdutório de grandes universidades internacionais', tag: 'MOOC', url: 'https://www.coursera.org/learn/introduction-psychology' },
+    { icon: '📺', bg: '#f4f0e8', title: 'Psico Ativo – Behaviorismo', desc: 'Artigos explicados sobre Condicionamento e TCC', tag: 'Portal', url: 'https://www.psicoativo.com/' }
+  ],
+  social: [
+    { icon: '👥', bg: '#e8f4f8', title: 'SciELO Psicologia Social', desc: 'Artigos sobre Psicologia Social aplicada ao contexto brasileiro', tag: 'Artigos', url: 'https://www.scielo.br/' },
+    { icon: '📖', bg: '#e8f0e8', title: 'BVS-Psi Brasil', desc: 'Teses e periódicos sobre Psicologia Social e Comunitária', tag: 'Periódicos', url: 'https://www.bvs-psi.org.br/' },
+    { icon: '🎓', bg: '#f0e8f4', title: 'Psico Ativo', desc: 'Artigos sobre Identidade Social, Grupos e Influência', tag: 'Portal', url: 'https://www.psicoativo.com/' },
+    { icon: '🏛️', bg: '#f4f0e8', title: 'Facilita, Psi!', desc: 'Resumos e análises de textos complexos de Psicologia Social', tag: 'Resumos', url: '#' }
+  ],
+  profissao: [
+    { icon: '⚖️', bg: '#e8f4f8', title: 'Conselho Federal de Psicologia', desc: 'Código de Ética, resoluções e cartilhas oficiais do CFP', tag: 'Oficial', url: 'https://cfp.org.br/' },
+    { icon: '🎓', bg: '#e8f0e8', title: 'OrientaPsi', desc: 'Cursos gratuitos do CFP sobre ética e atuação profissional', url: 'https://orientapsi.cfp.org.br/', tag: 'Cursos' },
+    { icon: '📋', bg: '#f0e8f4', title: 'Código de Ética (PDF oficial)', desc: 'Texto completo do Código de Ética do Psicólogo (Res. 010/05)', tag: 'Documento', url: 'https://site.cfp.org.br/wp-content/uploads/2012/07/codigo-de-etica-psicologia.pdf' },
+    { icon: '📚', bg: '#f4f0e8', title: 'BVS-Psi Brasil', desc: 'Artigos sobre ética profissional e regulamentação', tag: 'Periódicos', url: 'https://www.bvs-psi.org.br/' }
+  ]
+};
+
+const SUBJECT_LABELS = { historia: 'História da Psicologia', comportamental: 'Psicologia Comportamental', social: 'Psicologia Social', profissao: 'Psicologia e Profissão' };
+const TOPIC_LABELS = {};
+Object.entries(LESSONS).forEach(([s, topics]) => Object.keys(topics).forEach(t => TOPIC_LABELS[s+'_'+t] = LESSONS[s][t].title));
+
+let currentSubject = null, currentTopic = null;
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────────
+function showWelcome() {
+  document.getElementById('welcome-screen').classList.add('visible');
+  document.getElementById('lesson-view').style.display = 'none';
+  document.querySelectorAll('.topic-link').forEach(l => l.classList.remove('active'));
+  document.querySelectorAll('.subject-header').forEach(h => h.classList.remove('active'));
+  document.querySelectorAll('.topbar-nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('nav-inicio').classList.add('active');
+}
+
+function toggleSubject(el, subject) {
+  const list = document.getElementById('topics-' + subject);
+  const isOpen = list.classList.contains('open');
+  document.querySelectorAll('.topics-list').forEach(l => l.classList.remove('open'));
+  document.querySelectorAll('.subject-header').forEach(h => { h.classList.remove('open'); h.classList.remove('active'); });
+  if (!isOpen) { list.classList.add('open'); el.classList.add('open'); }
+}
+
+function loadLesson(subject, topic) {
+  currentSubject = subject; currentTopic = topic;
+  const data = LESSONS[subject][topic];
+  document.getElementById('welcome-screen').classList.remove('visible');
+  document.getElementById('lesson-view').style.display = 'block';
+
+  // breadcrumb
+  document.getElementById('breadcrumb').innerHTML = `Início › <span>${SUBJECT_LABELS[subject]}</span> › ${data.title}`;
+
+  // header
+  document.getElementById('lesson-header').innerHTML = `
+    <div class="lesson-badge">📚 ${data.badge}</div>
+    <div class="lesson-title">${data.title}</div>
+    <div class="lesson-meta">
+      <span>⏱️ ${data.duration} de leitura</span>
+      <span>📖 Conteúdo completo</span>
+    </div>
+  `;
+
+  // body
+  document.getElementById('lesson-body').innerHTML = data.content;
+
+  // nav buttons
+  const topicsList = Object.keys(LESSONS[subject]);
+  const idx = topicsList.indexOf(topic);
+  let navHTML = '';
+  if (idx > 0) {
+    const prev = topicsList[idx-1];
+    navHTML += `<button class="nav-btn" onclick="loadLesson('${subject}','${prev}')">← ${LESSONS[subject][prev].title}</button>`;
+  } else { navHTML += '<div></div>'; }
+  if (idx < topicsList.length - 1) {
+    const next = topicsList[idx+1];
+    navHTML += `<button class="nav-btn primary" onclick="loadLesson('${subject}','${next}')">Próximo: ${LESSONS[subject][next].title} →</button>`;
+  }
+  document.getElementById('lesson-nav').innerHTML = navHTML;
+
+  // resources
+  const res = RESOURCES[subject] || [];
+  document.getElementById('resources-content').innerHTML = `
+    <h3 style="font-family:'Playfair Display',serif;font-size:20px;color:var(--navy);margin-bottom:16px">Recursos para ${SUBJECT_LABELS[subject]}</h3>
+    <div class="resources-grid">${res.map(r => `
+      <a class="resource-card" href="${r.url}" target="_blank">
+        <div class="resource-card-top">
+          <div class="resource-icon" style="background:${r.bg}">${r.icon}</div>
+          <div><h4>${r.title}</h4></div>
+        </div>
+        <p>${r.desc}</p>
+        <div><span class="resource-tag">${r.tag}</span></div>
+      </a>`).join('')}
+    </div>
+  `;
+
+  // progress
+  const topicsAll = Object.keys(LESSONS[subject]);
+  const pct = Math.round(((idx + 1) / topicsAll.length) * 100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+
+  // sidebar highlight
+  document.querySelectorAll('.topic-link').forEach(l => l.classList.remove('active'));
+  document.querySelectorAll('.subject-header').forEach(h => h.classList.remove('active'));
+  const hdr = document.getElementById('hdr-' + subject);
+  const tList = document.getElementById('topics-' + subject);
+  hdr.classList.add('active', 'open');
+  tList.classList.add('open');
+  tList.querySelectorAll('.topic-link').forEach(l => {
+    if (l.textContent.trim() === data.title) l.classList.add('active');
+  });
+
+  // reset to conteudo tab
+  switchTab('conteudo');
+  clearAIOutputs();
+  window.scrollTo(0, 0);
+}
+
+function clearAIOutputs() {
+  document.getElementById('resumo-output').classList.remove('visible');
+  document.getElementById('resumo-output').textContent = '';
+  document.getElementById('quiz-container').classList.remove('visible');
+  document.getElementById('quiz-container').innerHTML = '';
+  document.getElementById('quiz-score').classList.remove('visible');
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.topbar-nav button').forEach(b => b.classList.remove('active'));
+  const el = document.getElementById('tab-' + tab + '-content');
+  if (el) el.classList.add('active');
+  const btn = document.getElementById('tab-' + tab);
+  if (btn) btn.classList.add('active');
+}
+
+// ── AI: SUMMARY ───────────────────────────────────────────────────────────────
+async function generateSummary(tipo) {
+  if (!currentSubject || !currentTopic) { alert('Por favor, selecione um tópico primeiro.'); return; }
+  const data = LESSONS[currentSubject][currentTopic];
+  const spinner = document.getElementById('resumo-spinner');
+  const output = document.getElementById('resumo-output');
+  spinner.classList.add('visible');
+  output.classList.remove('visible');
+
+  const prompts = {
+    completo: `Você é uma professora especialista em Psicologia. Crie um RESUMO COMPLETO E ESTRUTURADO sobre "${data.title}" da disciplina "${data.badge}". Use o seguinte conteúdo como base:\n\n${data.content.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')}\n\nO resumo deve ter: 1) Introdução/Definição, 2) Pontos-chave numerados, 3) Conceitos importantes (em destaque), 4) Mapa conceitual simplificado, 5) Conexões com outras áreas da Psicologia. Formate de forma clara e didática para um estudante de graduação.`,
+    rapido: `Você é uma professora especialista em Psicologia. Crie um RESUMO RÁPIDO (máximo 300 palavras) sobre "${data.title}" para um estudante de graduação. Inclua apenas os 5-7 pontos mais importantes que NÃO podem faltar na prova. Seja direto e objetivo. Use bullets.`,
+    prova: `Você é uma professora especialista em Psicologia. Liste as PRINCIPAIS DICAS PARA PROVA sobre "${data.title}". Inclua: 1) Os 10 conceitos mais importantes, 2) Datas/nomes/termos que costumam cair em prova, 3) Confusões comuns que os alunos cometem, 4) Relações que o professor provavelmente vai cobrar, 5) Uma frase para nunca esquecer cada conceito central.`
+  };
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompts[tipo] }]
+      })
+    });
+    const res = await response.json();
+    const text = res.content?.map(c => c.text || '').join('') || 'Erro ao gerar resumo.';
+    output.textContent = text;
+    output.classList.add('visible');
+  } catch (e) {
+    output.textContent = 'Erro de conexão. Verifique sua internet e tente novamente.';
+    output.classList.add('visible');
+  }
+  spinner.classList.remove('visible');
+}
+
+// ── AI: QUIZ ─────────────────────────────────────────────────────────────────
+async function generateQuiz(n, tipo = 'multipla') {
+  if (!currentSubject || !currentTopic) { alert('Por favor, selecione um tópico primeiro.'); return; }
+  const data = LESSONS[currentSubject][currentTopic];
+  const spinner = document.getElementById('quiz-spinner');
+  const container = document.getElementById('quiz-container');
+  const scoreEl = document.getElementById('quiz-score');
+  spinner.classList.add('visible');
+  container.classList.remove('visible');
+  container.innerHTML = '';
+  scoreEl.classList.remove('visible');
+
+  const prompt = tipo === 'dissertativa'
+    ? `Crie ${n} questões DISSERTATIVAS sobre "${data.title}" para estudantes de graduação em Psicologia. Retorne APENAS um JSON válido sem markdown, no formato: {"questoes": [{"pergunta": "...", "gabarito": "Resposta esperada em 2-3 frases..."}]}`
+    : `Crie ${n} questões de MÚLTIPLA ESCOLHA sobre "${data.title}" para estudantes de graduação em Psicologia. Use o conteúdo: ${data.content.replace(/<[^>]+>/g, ' ').slice(0, 800)}. Retorne APENAS um JSON válido sem markdown: {"questoes": [{"pergunta": "...", "alternativas": ["A) ...", "B) ...", "C) ...", "D) ..."], "correta": 0, "explicacao": "..."}]}`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const res = await response.json();
+    let text = res.content?.map(c => c.text || '').join('') || '{}';
+    text = text.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(text);
+
+    if (tipo === 'dissertativa') {
+      renderDissertativas(parsed.questoes || []);
+    } else {
+      renderMultipla(parsed.questoes || []);
+    }
+    container.classList.add('visible');
+  } catch (e) {
+    container.innerHTML = '<p style="color:#e76f51;padding:12px">Erro ao gerar questões. Tente novamente.</p>';
+    container.classList.add('visible');
+  }
+  spinner.classList.remove('visible');
+}
+
+function renderMultipla(questoes) {
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = questoes.map((q, qi) => `
+    <div class="quiz-question" id="q${qi}">
+      <div class="q-num">Questão ${qi + 1}</div>
+      <div class="q-text">${q.pergunta}</div>
+      ${(q.alternativas || []).map((alt, ai) => `
+        <div class="quiz-option" onclick="selectOption(${qi}, ${ai}, ${q.correta})" id="q${qi}a${ai}">
+          <input type="radio" name="q${qi}" value="${ai}"> ${alt}
+        </div>
+      `).join('')}
+      <div id="exp${qi}" style="display:none;margin-top:10px;padding:10px;background:rgba(42,157,143,0.08);border-radius:8px;font-size:13px;color:var(--teal)">
+        💡 <strong>Explicação:</strong> ${q.explicacao || ''}
+      </div>
+    </div>
+  `).join('') + `<div style="margin-top:16px"><button class="ai-btn" onclick="submitQuiz(${questoes.length}, ${JSON.stringify(questoes.map(q => q.correta))})">✅ Verificar Respostas</button></div>`;
+  window._quizAnswers = new Array(questoes.length).fill(null);
+}
+
+function renderDissertativas(questoes) {
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = questoes.map((q, qi) => `
+    <div class="quiz-question">
+      <div class="q-num">Questão ${qi + 1}</div>
+      <div class="q-text">${q.pergunta}</div>
+      <textarea style="width:100%;min-height:80px;border:1.5px solid var(--cream-dark);border-radius:8px;padding:10px;font-family:'DM Sans',sans-serif;font-size:13.5px;resize:vertical;background:var(--white)" placeholder="Escreva sua resposta aqui..."></textarea>
+      <details style="margin-top:10px">
+        <summary style="cursor:pointer;color:var(--teal);font-size:13px;font-weight:600">Ver gabarito comentado</summary>
+        <div style="margin-top:8px;padding:10px;background:rgba(42,157,143,0.08);border-radius:8px;font-size:13px;color:var(--text-main)">${q.gabarito}</div>
+      </details>
+    </div>
+  `).join('');
+}
+
+function selectOption(qi, ai, correta) {
+  window._quizAnswers = window._quizAnswers || [];
+  window._quizAnswers[qi] = ai;
+  // highlight selection
+  document.querySelectorAll(`[id^="q${qi}a"]`).forEach(el => el.classList.remove('selected'));
+  document.getElementById(`q${qi}a${ai}`).classList.add('selected');
+}
+
+function submitQuiz(total, corretas) {
+  let acertos = 0;
+  corretas.forEach((corr, qi) => {
+    const chosen = window._quizAnswers?.[qi];
+    if (chosen === null || chosen === undefined) return;
+    document.querySelectorAll(`[id^="q${qi}a"]`).forEach(el => {
+      const idx = parseInt(el.id.replace(`q${qi}a`, ''));
+      if (idx === corr) el.classList.add('correct');
+      if (idx === chosen && chosen !== corr) el.classList.add('wrong');
+    });
+    if (chosen === corr) acertos++;
+    const exp = document.getElementById(`exp${qi}`);
+    if (exp) exp.style.display = 'block';
+  });
+  const scoreEl = document.getElementById('quiz-score');
+  document.getElementById('score-num').textContent = `${acertos}/${total}`;
+  const pct = Math.round((acertos / total) * 100);
+  document.getElementById('score-msg').textContent = pct >= 80 ? '🎉 Excelente! Você domina o conteúdo!' : pct >= 60 ? '👍 Bom! Continue revisando.' : '📚 Revise o conteúdo e tente novamente.';
+  scoreEl.classList.add('visible');
+  scoreEl.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
